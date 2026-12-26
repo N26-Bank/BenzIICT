@@ -297,22 +297,45 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 9999px; }
 
-    /* Print Engine: Half-A5 Portrait Centered Receipt */
+    /* Print Engine: Strict Single-Page A5 Portrait Centered Receipt */
     @media print {
       @page { size: A5 portrait; margin: 0; }
-      body.printing-receipt { margin: 0 !important; padding: 0 !important; background: #fff !important; width: 148mm !important; height: 210mm !important; }
-      body.printing-receipt * { visibility: hidden; }
-      body.printing-receipt #receiptPrintWrapper,
-      body.printing-receipt #receiptPrintArea,
-      body.printing-receipt #receiptPrintArea * { visibility: visible !important; }
+      html, body.printing-receipt {
+        margin: 0 !important; padding: 0 !important; background: #fff !important;
+        width: 148mm !important; height: 209mm !important; overflow: hidden !important;
+      }
+      body.printing-receipt > * { display: none !important; }
+      body.printing-receipt #receiptModal {
+        display: block !important; position: static !important; inset: auto !important;
+        background: #fff !important; padding: 0 !important; margin: 0 !important;
+        width: 148mm !important; height: 209mm !important; overflow: hidden !important;
+      }
+      body.printing-receipt #receiptModal > div {
+        border: none !important; box-shadow: none !important; background: #fff !important;
+        max-width: none !important; width: 148mm !important; height: 209mm !important;
+        margin: 0 !important; padding: 0 !important; border-radius: 0 !important; overflow: hidden !important;
+      }
+      body.printing-receipt #receiptModal > div > div:first-child,
+      body.printing-receipt #receiptModal > div > div:last-child {
+        display: none !important;
+      }
       body.printing-receipt #receiptPrintWrapper {
-        position: fixed !important; inset: 0 !important; width: 148mm !important; height: 210mm !important;
-        display: flex !important; align-items: center !important; justify-content: center !important; background: #fff !important; z-index: 99999 !important;
+        position: fixed !important; inset: 0 !important;
+        width: 148mm !important; height: 209mm !important;
+        display: flex !important; align-items: center !important; justify-content: center !important;
+        background: #fff !important; padding: 8mm !important; margin: 0 !important;
+        overflow: hidden !important; page-break-inside: avoid !important; break-inside: avoid !important;
       }
       body.printing-receipt #receiptPrintArea {
-        width: 112mm !important; max-height: 105mm !important; padding: 4.5mm 5mm !important;
-        background: #fff !important; color: #0f172a !important; border: 1.5px solid #0f172a !important; border-radius: 3mm !important;
-        font-size: 8.5pt !important; line-height: 1.25 !important;
+        width: 122mm !important; max-width: 122mm !important; max-height: 185mm !important;
+        padding: 5mm 6mm !important;
+        background: #fff !important; color: #0f172a !important;
+        border: 1.5px solid #0f172a !important; border-radius: 3mm !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 9pt !important; line-height: 1.3 !important;
+        letter-spacing: 0 !important; box-shadow: none !important;
+        page-break-inside: avoid !important; break-inside: avoid !important;
+        overflow: hidden !important;
       }
       body.printing-report .no-print { display: none !important; }
     }
@@ -439,74 +462,26 @@
       </section>
     </main>
 
-    <footer class="border-t border-slate-800/80 bg-slate-900/40 mt-10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-12">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          <!-- Brand Column -->
-          <div class="space-y-4">
-            <div class="flex items-center gap-3">
-              <img src="./icon-192.png" alt="Benz Integrate ICT" class="w-10 h-10 rounded-xl border border-slate-700/70 shrink-0" />
-              <div class="min-w-0">
-                <h4 class="text-sm font-extrabold truncate">Benz Integrate ICT</h4>
-                <p class="text-[11px] text-emerald-400 font-semibold">One PC Variety Solution</p>
-              </div>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Your trusted ICT, publishing, admissions portal, graphics, maintenance &amp; autonomous AI hub in Gbajimba, Benue State.
-            </p>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button type="button" onclick="promptPwaInstall()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
-                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i><span>Install App</span>
-              </button>
-              <button type="button" onclick="openLoginModal()" class="px-3.5 py-2 rounded-xl border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 hover:border-blue-500 transition">
-                <i data-lucide="log-in" class="w-3.5 h-3.5 text-emerald-400"></i><span>Portal</span>
-              </button>
+    <footer class="border-t border-slate-800/80 bg-slate-900/30 mt-6">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 space-y-2.5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="./icon-192.png" alt="Benz Integrate ICT" class="w-8 h-8 rounded-lg border border-slate-700/70 shrink-0" />
+            <div class="min-w-0">
+              <span class="text-xs font-extrabold block truncate">Benz Integrate ICT</span>
+              <span class="text-[10px] text-emerald-400 font-semibold block truncate">One PC Variety Solution • Gbajimba, Benue State</span>
             </div>
           </div>
-
-          <!-- Services Column -->
-          <div class="space-y-3">
-            <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Practice Tracks</h5>
-            <ul class="space-y-2 text-xs text-slate-400">
-              <li><a href="#servicesSection" class="hover:text-blue-400 transition inline-flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5 text-blue-400"></i>Print &amp; Document Hub</a></li>
-              <li><a href="#servicesSection" class="hover:text-blue-400 transition inline-flex items-center gap-1.5"><i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-emerald-400"></i>Admissions &amp; Portals</a></li>
-              <li><a href="#servicesSection" class="hover:text-blue-400 transition inline-flex items-center gap-1.5"><i data-lucide="code-2" class="w-3.5 h-3.5 text-blue-400"></i>Research, Data &amp; Web</a></li>
-              <li><a href="#servicesSection" class="hover:text-blue-400 transition inline-flex items-center gap-1.5"><i data-lucide="cpu" class="w-3.5 h-3.5 text-amber-400"></i>Brand, Systems &amp; AI</a></li>
-            </ul>
-          </div>
-
-          <!-- Quick Links Column -->
-          <div class="space-y-3">
-            <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Quick Links</h5>
-            <ul class="space-y-2 text-xs text-slate-400">
-              <li><a href="#servicesSection" class="hover:text-blue-400 transition">All 16 ICT Services</a></li>
-              <li><a href="#showcaseSection" class="hover:text-blue-400 transition">Executed Jobs Showcase</a></li>
-              <li><button type="button" onclick="openLoginModal()" class="hover:text-blue-400 transition text-left">Staff &amp; Admin Workspace</button></li>
-              <li><button type="button" onclick="toggleTheme()" class="hover:text-blue-400 transition text-left">Switch Light / Dark Theme</button></li>
-            </ul>
-          </div>
-
-          <!-- Contact & Location Column -->
-          <div class="space-y-3">
-            <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Visit or Contact</h5>
-            <div class="space-y-2.5 text-xs text-slate-400">
-              <p class="flex items-start gap-2 leading-relaxed">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
-                <span>Usuwe shops Local Government Secretariat street, Godon's house Gbajimba, Guma LGA, Benue State.</span>
-              </p>
-              <a href="tel:07087079099" class="flex items-center gap-2 hover:text-emerald-400 font-mono transition">
-                <i data-lucide="phone-call" class="w-3.5 h-3.5 text-blue-400 shrink-0"></i>
-                <span>07087079099</span>
-              </a>
-              <a href="https://wa.me/2347087079099" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-emerald-400 font-semibold hover:underline">
-                <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
-                <span>Chat on WhatsApp</span>
-              </a>
-            </div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-slate-400">
+            <a href="#servicesSection" class="hover:text-blue-400 transition">Services</a>
+            <a href="#showcaseSection" class="hover:text-blue-400 transition">Showcase</a>
+            <a href="tel:07087079099" class="hover:text-emerald-400 font-mono transition inline-flex items-center gap-1"><i data-lucide="phone-call" class="w-3 h-3 text-blue-400"></i>07087079099</a>
+            <a href="https://wa.me/2347087079099" target="_blank" rel="noopener noreferrer" class="text-emerald-400 font-semibold hover:underline inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3 h-3"></i>WhatsApp</a>
+            <button type="button" onclick="promptPwaInstall()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold inline-flex items-center gap-1 transition"><i data-lucide="smartphone" class="w-3 h-3"></i>Install</button>
+            <button type="button" onclick="openLoginModal()" class="px-2.5 py-1 rounded-lg border border-slate-700 text-[10px] font-semibold inline-flex items-center gap-1 hover:border-blue-500 transition"><i data-lucide="log-in" class="w-3 h-3 text-emerald-400"></i>Portal</button>
           </div>
         </div>
-
-        <div class="mt-8 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400">
+        <div class="pt-2 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-1 text-[10px] text-slate-400">
           <span id="pubFooterBrand">© 2026 Benz Integrate ICT • Gbajimba, Guma LGA, Benue State</span>
           <span class="font-mono">Your Technology Partner... Always!</span>
         </div>
@@ -1401,37 +1376,158 @@
       } catch (_) {}
     }
 
-    /* Exact-Design Receipt PDF Download (html2canvas + jsPDF) */
+    /* Crisp Single-Page Vector PDF Receipt Download (jsPDF native text — no scattered spacing) */
     async function downloadReceiptPDF() {
       const r = STATE.activeReceipt;
-      const area = document.getElementById('receiptPrintArea');
-      if (!r || !area) return showToast('No receipt open.', 'warning');
+      if (!r) return showToast('No receipt open.', 'warning');
       const btn = document.getElementById('btnDownloadReceiptPdf');
       const origHtml = btn ? btn.innerHTML : '';
       if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
       try {
-        if (!window.html2canvas || !window.jspdf?.jsPDF) {
+        if (!window.jspdf?.jsPDF) {
           showToast('PDF engine loading, please retry.', 'warning');
           return;
         }
-        const canvas = await window.html2canvas(area, {
-          scale: 3,
-          backgroundColor: '#ffffff',
-          useCORS: true,
-          logging: false
-        });
-        const imgData = canvas.toDataURL('image/png');
         const { jsPDF } = window.jspdf;
-        // A5 portrait: 148 x 210 mm, receipt centered cleanly as designed
         const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a5' });
-        const pageW = pdf.internal.pageSize.getWidth();
-        const pageH = pdf.internal.pageSize.getHeight();
-        const maxW = 124;
-        const imgW = maxW;
-        const imgH = (canvas.height * imgW) / canvas.width;
-        const x = (pageW - imgW) / 2;
-        const y = Math.max(12, (pageH - imgH) / 2);
-        pdf.addImage(imgData, 'PNG', x, y, imgW, imgH);
+        const pageW = pdf.internal.pageSize.getWidth(); // 148 mm
+        const marginX = 12;
+        const cardW = pageW - marginX * 2; // 124 mm
+        const cardX = marginX;
+        const cardY = 22;
+        const pad = 7;
+        const innerW = cardW - pad * 2;
+
+        // Pre-wrap long text safely
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9.5);
+        const particularsLines = pdf.splitTextToSize(String(r.Particulars || '-'), innerW - 6);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(7);
+        const addrText = String(STATE.businessInfo.address || "Usuwe shops Local Government Secretariat street, Godon's house Gbajimba, Guma LGA, Benue State.");
+        const addrLines = pdf.splitTextToSize(addrText, innerW - 18);
+
+        const cardH = Math.max(88, 66 + (particularsLines.length * 4.6) + (addrLines.length * 3.1));
+
+        // Card border
+        pdf.setDrawColor(15, 23, 42);
+        pdf.setLineWidth(0.5);
+        pdf.setFillColor(255, 255, 255);
+        pdf.roundedRect(cardX, cardY, cardW, cardH, 3, 3, 'FD');
+
+        let y = cardY + pad;
+
+        // Brand badge
+        pdf.setFillColor(29, 78, 216);
+        pdf.roundedRect(cardX + pad, y, 13, 13, 2, 2, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(10);
+        pdf.text('BI', cardX + pad + 6.5, y + 6.8, { align: 'center' });
+        pdf.setFontSize(4.2);
+        pdf.text('ICT HUB', cardX + pad + 6.5, y + 10.6, { align: 'center' });
+
+        // Header text
+        const textX = cardX + pad + 16;
+        pdf.setTextColor(15, 23, 42);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(11);
+        pdf.text(String(STATE.businessInfo.businessName || 'BENZ INTEGRATE ICT').toUpperCase(), textX, y + 4.2);
+
+        pdf.setTextColor(4, 120, 87);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(7.2);
+        pdf.text(`One PC Variety Solution • Tel: ${STATE.businessInfo.phone || '07087079099'}`, textX, y + 8);
+
+        pdf.setTextColor(71, 85, 105);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(6.6);
+        pdf.text(addrLines, textX, y + 11.4, { lineHeightFactor: 1.25 });
+
+        y += Math.max(15, 11.5 + addrLines.length * 3.1);
+
+        // Dashed divider
+        pdf.setDrawColor(148, 163, 184);
+        pdf.setLineWidth(0.3);
+        pdf.setLineDashPattern([1.2, 1.2], 0);
+        pdf.line(cardX + pad, y, cardX + cardW - pad, y);
+        pdf.setLineDashPattern([], 0);
+        y += 5;
+
+        // Job ID & Date
+        pdf.setTextColor(15, 23, 42);
+        pdf.setFont('courier', 'bold');
+        pdf.setFontSize(8.5);
+        pdf.text(String(r.Job_ID || 'JOB-0000'), cardX + pad, y);
+        pdf.setFont('courier', 'normal');
+        pdf.text(String(r.Date || '').slice(0, 10), cardX + cardW - pad, y, { align: 'right' });
+        y += 4;
+
+        // Service & Particulars box
+        const boxH = 11 + particularsLines.length * 4.6;
+        pdf.setFillColor(241, 245, 249);
+        pdf.setDrawColor(226, 232, 240);
+        pdf.setLineWidth(0.25);
+        pdf.roundedRect(cardX + pad, y, innerW, boxH, 2, 2, 'FD');
+
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(7.5);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text('Service:', cardX + pad + 3, y + 5.2);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setTextColor(15, 23, 42);
+        pdf.text(String(r.Category || '-'), cardX + cardW - pad - 3, y + 5.2, { align: 'right' });
+
+        pdf.setDrawColor(203, 213, 225);
+        pdf.line(cardX + pad + 3, y + 7.2, cardX + cardW - pad - 3, y + 7.2);
+
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9);
+        pdf.setTextColor(15, 23, 42);
+        pdf.text(particularsLines, cardX + pad + 3, y + 11.8, { lineHeightFactor: 1.28 });
+
+        y += boxH + 5.5;
+
+        // Payment Method / Status / Actor
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(8);
+        pdf.setTextColor(51, 65, 85);
+        pdf.text(`Method: ${r.Payment_Method || 'Cash'}`, cardX + pad, y);
+        pdf.setTextColor(4, 120, 87);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text(`Status: ${String(r.Status || 'PAID').toUpperCase()}`, cardX + cardW - pad, y, { align: 'right' });
+        y += 4.5;
+        pdf.setTextColor(100, 116, 139);
+        pdf.setFont('courier', 'normal');
+        pdf.setFontSize(7);
+        pdf.text(`Issued By: ${r.Logged_By || 'Benz Integrate ICT'}`, cardX + pad, y);
+        y += 5;
+
+        // Dashed divider
+        pdf.setDrawColor(148, 163, 184);
+        pdf.setLineWidth(0.3);
+        pdf.setLineDashPattern([1.2, 1.2], 0);
+        pdf.line(cardX + pad, y, cardX + cardW - pad, y);
+        pdf.setLineDashPattern([], 0);
+        y += 7.5;
+
+        // Total Amount Paid
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(71, 85, 105);
+        pdf.text('AMOUNT PAID', cardX + pad, y);
+        pdf.setFont('courier', 'bold');
+        pdf.setFontSize(14);
+        pdf.setTextColor(15, 23, 42);
+        const amtNum = (Number(r.Inflow) || 0).toLocaleString('en-NG');
+        pdf.text(`NGN ${amtNum}`, cardX + cardW - pad, y, { align: 'right' });
+
+        // Footer note below card
+        pdf.setFont('helvetica', 'italic');
+        pdf.setFontSize(7.5);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text('Thank you for choosing Benz Integrate ICT — Your Technology Partner... Always!', pageW / 2, cardY + cardH + 7, { align: 'center' });
+
         const safeId = String(r.Job_ID || 'receipt').replace(/[^a-zA-Z0-9_-]/g, '_');
         pdf.save(`Benz-ICT-Receipt-${safeId}.pdf`);
         showToast(`Downloaded Benz-ICT-Receipt-${safeId}.pdf`, 'success');
