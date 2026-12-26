@@ -1,4 +1,4 @@
-const CACHE_NAME = 'benz-ict-pwa-v3';
+const CACHE_NAME = 'benz-ict-pwa-v4';
 const APP_SHELL = [
   './',
   './index.html',
