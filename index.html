@@ -29,6 +29,13 @@
   <!-- html2canvas + jsPDF for exact-design PDF receipt download -->
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <!-- PDF.js & Mammoth.js for Booklet Studio real PDF/DOCX processing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+  <!-- JsBarcode for scannable ID Card verification barcodes -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <!-- QRCode.js for scannable ID Card verification QR link -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -338,7 +345,78 @@
         overflow: hidden !important;
       }
       body.printing-report .no-print { display: none !important; }
+
+      /* Exact CR80 ID Card Print (85.6mm x 53.98mm Front & Back) */
+      body.printing-idcard {
+        margin: 0 !important; padding: 10mm !important; background: #fff !important;
+      }
+      body.printing-idcard > * { display: none !important; }
+      body.printing-idcard #idCardModal {
+        display: block !important; position: static !important; inset: auto !important;
+        background: #fff !important; padding: 0 !important; margin: 0 !important;
+      }
+      body.printing-idcard #idCardModal > div {
+        border: none !important; box-shadow: none !important; background: #fff !important;
+        max-width: none !important; padding: 0 !important; margin: 0 !important;
+      }
+      body.printing-idcard #idCardModal .id-no-print { display: none !important; }
+      body.printing-idcard #idCardPrintStage {
+        display: flex !important; flex-direction: row !important; flex-wrap: wrap !important;
+        gap: 8mm !important; justify-content: center !important; align-items: flex-start !important;
+        background: #fff !important; padding: 4mm !important; border: none !important;
+      }
+      body.printing-idcard .cr80-card {
+        width: 85.6mm !important; height: 53.98mm !important;
+        box-shadow: none !important; border: 0.35mm dashed #64748b !important;
+        page-break-inside: avoid !important; break-inside: avoid !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      }
     }
+
+    /* CR80 ID Card Screen Preview */
+    .cr80-card {
+      width: 324px; height: 204px; border-radius: 12px; overflow: hidden;
+      position: relative; box-shadow: 0 12px 28px rgba(15,23,42,0.22);
+      background: #ffffff; color: #0f172a; border: 1px solid rgba(148,163,184,0.35);
+      flex-shrink: 0; font-family: "Plus Jakarta Sans", Arial, sans-serif;
+    }
+
+    /* Professional Document Editor Styles */
+    .doc-editor-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+      padding: 8px 10px; border: 1px solid var(--border); border-bottom: none;
+      border-radius: 10px 10px 0 0; background: var(--surface-subtle);
+    }
+    .doc-editor-btn {
+      padding: 5px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      border: 1px solid transparent; color: var(--ink); background: transparent;
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .doc-editor-btn:hover { background: var(--surface); border-color: var(--border); }
+    .doc-editor-surface {
+      min-height: 260px; max-height: 440px; overflow-y: auto;
+      padding: 20px 24px; border: 1px solid var(--border);
+      border-radius: 0 0 10px 10px; background: #ffffff; color: #0f172a;
+      font-family: "Plus Jakarta Sans", Georgia, serif; font-size: 13px; line-height: 1.65;
+      outline: none;
+    }
+    .doc-editor-surface h1 { font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 8px; }
+    .doc-editor-surface h2 { font-size: 16px; font-weight: 700; color: #1d4ed8; margin: 14px 0 6px; }
+    .doc-editor-surface p { margin: 0 0 10px; color: #1e293b; }
+    .doc-editor-surface ul, .doc-editor-surface ol { margin: 0 0 10px 20px; color: #1e293b; }
+    .doc-editor-surface .page-break-marker {
+      border-top: 2px dashed #2563eb; margin: 16px 0; text-align: center;
+      font-size: 10px; font-weight: 700; color: #2563eb; padding-top: 2px;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .pw-toggle-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+    .pw-toggle-wrap input { padding-right: 40px !important; }
+    .pw-eye-btn {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; padding: 4px; cursor: pointer;
+      color: var(--ink-muted); display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pw-eye-btn:hover { color: var(--accent); }
   </style>
 </head>
 <body class="min-h-screen font-sans selection:bg-blue-500/25">
@@ -518,7 +596,10 @@
         </div>
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Password</label>
-          <input type="password" id="loginPassword" required placeholder="Enter password" class="w-full px-3.5 py-2.5" />
+          <div class="pw-toggle-wrap">
+            <input type="password" id="loginPassword" required placeholder="Enter password" class="w-full px-3.5 py-2.5" />
+            <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Toggle password visibility"><i data-lucide="eye" class="w-4 h-4"></i></button>
+          </div>
         </div>
         <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
           <div><p class="text-xs font-semibold">Offline / Demo Sandbox Mode</p><p class="text-[11px] text-slate-400">Preview with sample ICT data</p></div>
@@ -772,59 +853,128 @@
             <div class="bk-step"><span>03</span><div><b>Export</b><small>Download</small></div></div>
           </div>
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-            <div class="xl:col-span-7 bk-card">
-              <label for="bookletFileInput" id="bookletDropZone" class="bk-dropzone">
-                <i data-lucide="cloud-upload" class="w-8 h-8 text-blue-500 mb-3"></i>
-                <span class="text-sm font-bold">Drop PDF or DOCX here or browse</span>
-                <span id="bookletFileName" class="text-xs font-semibold text-blue-500 mt-2">No document selected</span>
-                <input id="bookletFileInput" type="file" accept=".pdf,.docx" class="hidden" onchange="bookletHandleFile(this.files && this.files[0])" />
-              </label>
-              <div class="bk-action-row">
-                <button id="bookletProcessBtn" onclick="bookletProcess()" disabled class="bk-primary-btn"><i data-lucide="layers-3" class="w-4 h-4"></i> Arrange booklet pages</button>
-                <button onclick="bookletReset()" class="bk-secondary-btn"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset</button>
+            <div class="xl:col-span-8 space-y-5">
+              <!-- Mode Toggle: Upload PDF/DOCX vs Professional Document Editor -->
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="bkModeUploadBtn" onclick="switchBookletMode('upload')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="upload-cloud" class="w-4 h-4"></i>Upload PDF / DOCX</button>
+                <button type="button" id="bkModeEditorBtn" onclick="switchBookletMode('editor')" class="px-4 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="file-pen-line" class="w-4 h-4 text-emerald-400"></i>Professional Document Editor</button>
               </div>
-              <div id="bookletProgressWrap" class="hidden bk-progress-wrap">
-                <div class="flex justify-between"><span id="bookletProgressText">Preparing…</span><b id="bookletProgressPct">0%</b></div>
-                <div class="bk-progress-track"><div id="bookletProgressBar"></div></div>
+
+              <!-- Upload Pane -->
+              <div id="bkUploadPane" class="bk-card">
+                <label for="bookletFileInput" id="bookletDropZone" class="bk-dropzone">
+                  <i data-lucide="cloud-upload" class="w-8 h-8 text-blue-500 mb-3"></i>
+                  <span class="text-sm font-bold">Drop PDF or DOCX here or browse</span>
+                  <span id="bookletFileName" class="text-xs font-semibold text-blue-500 mt-2">No document selected</span>
+                  <input id="bookletFileInput" type="file" accept=".pdf,.docx" class="hidden" onchange="bookletHandleFile(this.files && this.files[0])" />
+                </label>
+                <div class="bk-action-row flex-wrap">
+                  <button id="bookletProcessBtn" onclick="bookletProcess()" disabled class="bk-primary-btn"><i data-lucide="layers-3" class="w-4 h-4"></i> Arrange booklet pages</button>
+                  <button onclick="bookletLoadIntoEditor()" id="bookletSendToEditorBtn" class="hidden bk-secondary-btn"><i data-lucide="file-pen-line" class="w-4 h-4 text-emerald-500"></i> Edit in Doc Editor</button>
+                  <button onclick="bookletReset()" class="bk-secondary-btn"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset</button>
+                </div>
+                <div id="bookletProgressWrap" class="hidden bk-progress-wrap">
+                  <div class="flex justify-between"><span id="bookletProgressText">Preparing…</span><b id="bookletProgressPct">0%</b></div>
+                  <div class="bk-progress-track"><div id="bookletProgressBar" style="width:0%"></div></div>
+                </div>
+                <p id="bookletStatus" class="text-xs text-slate-400 mt-3">Processed locally on your device. Supports PDF &amp; DOCX imposition.</p>
               </div>
-              <p id="bookletStatus" class="text-xs text-slate-400 mt-3">Processed locally on your device.</p>
+
+              <!-- Professional Document Editor Pane -->
+              <div id="bkEditorPane" class="hidden bk-card space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="text-sm font-bold">Professional Document Editor</h3>
+                    <p class="text-[11px] text-slate-400">Compose, style, or polish imported DOCX text before imposing to A5 booklet.</p>
+                  </div>
+                  <input type="text" id="bkDocTitle" value="Benz ICT Booklet Document" class="px-3 py-1.5 text-xs font-semibold w-56" placeholder="Document Title" />
+                </div>
+                <div>
+                  <div class="doc-editor-toolbar">
+                    <button type="button" class="doc-editor-btn" onclick="docExec('formatBlock','H1')" title="Heading 1">H1</button>
+                    <button type="button" class="doc-editor-btn" onclick="docExec('formatBlock','H2')" title="Heading 2">H2</button>
+                    <button type="button" class="doc-editor-btn" onclick="docExec('formatBlock','P')" title="Paragraph">P</button>
+                    <span class="w-px h-4 bg-slate-600/40 mx-1"></span>
+                    <button type="button" class="doc-editor-btn" onclick="docExec('bold')" title="Bold"><b>B</b></button>
+                    <button type="button" class="doc-editor-btn" onclick="docExec('italic')" title="Italic"><i>I</i></button>
+                    <button type="button" class="doc-editor-btn" onclick="docExec('underline')" title="Underline"><u>U</u></button>
+                    <span class="w-px h-4 bg-slate-600/40 mx-1"></span>
+                    <button type="button" class="doc-editor-btn" onclick="docExec('justifyLeft')" title="Align Left">Left</button>
+                    <button type="button" class="doc-editor-btn" onclick="docExec('justifyCenter')" title="Center">Center</button>
+                    <button type="button" class="doc-editor-btn" onclick="docExec('justifyFull')" title="Justify">Justify</button>
+                    <span class="w-px h-4 bg-slate-600/40 mx-1"></span>
+                    <button type="button" class="doc-editor-btn" onclick="docExec('insertUnorderedList')" title="Bullets">• List</button>
+                    <button type="button" class="doc-editor-btn" onclick="docExec('insertOrderedList')" title="Numbers">1. List</button>
+                    <button type="button" class="doc-editor-btn" onclick="docInsertPageBreak()" title="Insert Page Break">--- Page ---</button>
+                    <button type="button" class="doc-editor-btn text-emerald-600" onclick="docAutoBeautify()" title="Auto-Arrange & Polish">✨ Polish Layout</button>
+                  </div>
+                  <div id="bkDocEditor" contenteditable="true" class="doc-editor-surface">
+                    <h1>Welcome to Benz Integrate ICT</h1>
+                    <p>This is your built-in <strong>Professional Document Editor</strong>. Type your booklet content here, or upload a <strong>.DOCX</strong> file and click <em>Edit in Doc Editor</em> to refine typography, headings, spacing, and page breaks.</p>
+                    <h2>How to Prepare a Booklet</h2>
+                    <ul>
+                      <li>Add clear section headings using <strong>H1</strong> and <strong>H2</strong>.</li>
+                      <li>Click <strong>--- Page ---</strong> wherever you want a new A5 booklet page to start.</li>
+                      <li>Click <strong>Arrange &amp; Export</strong> below to generate ready-to-print A4-to-A5 PDF or DOCX files.</li>
+                    </ul>
+                    <div class="page-break-marker">PAGE BREAK</div>
+                    <h2>Page 2 — Professional Presentation</h2>
+                    <p>Use <strong>✨ Polish Layout</strong> to automatically apply balanced spacing, justified alignment, and clean executive typography across your entire document.</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" onclick="bookletProcessFromEditor()" class="bk-primary-btn"><i data-lucide="layers-3" class="w-4 h-4"></i> Arrange &amp; Preview Booklet</button>
+                  <button type="button" onclick="bookletDownload('pdf')" class="bk-secondary-btn"><i data-lucide="file-down" class="w-4 h-4 text-blue-500"></i> Download PDF</button>
+                  <button type="button" onclick="bookletDownload('docx')" class="bk-success-btn"><i data-lucide="file-text" class="w-4 h-4"></i> Download DOCX</button>
+                </div>
+              </div>
             </div>
-            <div class="xl:col-span-5 bk-card space-y-4">
+
+            <div class="xl:col-span-4 bk-card space-y-4">
               <div><label for="bookletFitMode" class="block text-xs font-bold mb-1">Page fitting</label><select id="bookletFitMode" class="w-full px-3 py-2"><option value="contain">Fit entire page (Recommended)</option><option value="cover">Fill A5 page</option></select></div>
               <div><label for="bookletResolution" class="block text-xs font-bold mb-1">Resolution</label><select id="bookletResolution" class="w-full px-3 py-2"><option value="150">150 DPI</option><option value="200" selected>200 DPI</option><option value="300">300 DPI</option></select></div>
-              <label class="flex items-center gap-2 text-xs font-semibold"><input id="bookletFoldMarks" type="checkbox" class="accent-blue-600" /> Include centre fold marks</label>
+              <label class="flex items-center gap-2 text-xs font-semibold"><input id="bookletFoldMarks" type="checkbox" checked class="accent-blue-600" /> Include centre fold marks</label>
               <div class="bk-spec-grid"><div><span class="text-[10px] font-bold text-slate-400">FINISHED</span><b>A5</b><small>148 × 210 mm</small></div><div><span class="text-[10px] font-bold text-slate-400">SHEET</span><b>A4</b><small>297 × 210 mm</small></div></div>
             </div>
           </div>
           <div id="bookletResults" class="hidden space-y-4">
             <div class="bk-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div><h3 class="text-sm font-bold">Imposition Preview</h3><p id="bookletSummary" class="text-xs text-slate-400"></p></div>
-              <div class="flex gap-2">
-                <button id="bookletDownloadPdf" onclick="bookletDownload('pdf')" class="bk-primary-btn"><i data-lucide="file-down" class="w-4 h-4"></i> PDF</button>
-                <button id="bookletDownloadDocx" onclick="bookletDownload('docx')" class="bk-success-btn"><i data-lucide="file-text" class="w-4 h-4"></i> DOCX</button>
+              <div><h3 class="text-sm font-bold">Imposition Ready — Print Duplex (Flip on Short Edge)</h3><p id="bookletSummary" class="text-xs text-slate-400"></p></div>
+              <div class="flex flex-wrap gap-2">
+                <button id="bookletDownloadPdf" onclick="bookletDownload('pdf')" class="bk-primary-btn"><i data-lucide="file-down" class="w-4 h-4"></i> Download PDF</button>
+                <button id="bookletDownloadDocx" onclick="bookletDownload('docx')" class="bk-success-btn"><i data-lucide="file-text" class="w-4 h-4"></i> Download DOCX</button>
               </div>
             </div>
             <div id="bookletPreviewGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
           </div>
         </section>
 
-        <!-- H. STAFF -->
+        <!-- H. STAFF, CEO PROFILES & ID CARD MODULE -->
         <section id="tab-staff" data-admin-only="true" class="hidden space-y-6">
           <div class="glass-panel p-5 sm:p-6">
-            <h2 class="text-base font-bold mb-4">Create Staff / Co-Admin Account</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold">Staff &amp; CEO Profiles</h2>
+                <p class="text-xs text-slate-400">Add passport photos &amp; details, then click <strong>ID Card</strong> to generate front &amp; back CR80 printable cards with barcode verification.</p>
+              </div>
+              <button type="button" onclick="openProfileModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="user-plus" class="w-4 h-4"></i>New Profile</button>
+            </div>
             <form id="createStaffForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
               <div class="lg:col-span-3"><input type="text" id="stFullName" required placeholder="Full Name" class="w-full px-3 py-2" /></div>
               <div class="lg:col-span-3"><input type="email" id="stEmail" required placeholder="Email" class="w-full px-3 py-2" /></div>
-              <div class="lg:col-span-2"><input type="password" id="stPassword" required minlength="6" placeholder="Password" class="w-full px-3 py-2 font-mono" /></div>
-              <div class="lg:col-span-2"><select id="stRole" class="w-full px-3 py-2"><option value="Staff">Staff</option><option value="Admin">Admin</option></select></div>
-              <div class="lg:col-span-2"><input type="text" id="stDesk" value="Front Desk" class="w-full px-3 py-2" /></div>
+              <div class="lg:col-span-2"><div class="pw-toggle-wrap">
+                <input type="password" id="stPassword" required minlength="6" placeholder="Password" class="w-full px-3 py-2 font-mono" />
+                <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('stPassword', this)" aria-label="Toggle password visibility"><i data-lucide="eye" class="w-4 h-4"></i></button>
+              </div></div>
+              <div class="lg:col-span-2"><select id="stRole" class="w-full px-3 py-2"><option value="Staff">Staff</option><option value="Admin">Admin</option><option value="CEO / Founder">CEO / Founder</option></select></div>
+              <div class="lg:col-span-2"><input type="text" id="stDesk" value="Front Desk" class="w-full px-3 py-2" placeholder="Desk / Unit" /></div>
               <div class="sm:col-span-2 lg:col-span-12 flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Create Account</button></div>
             </form>
           </div>
           <div class="glass-panel overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
-                <thead><tr class="bg-slate-900 border-b border-slate-800 text-[11px] uppercase text-slate-400"><th class="py-3 px-4">ID / Name</th><th class="py-3 px-4">Email</th><th class="py-3 px-4">Role</th><th class="py-3 px-4">Desk</th><th class="py-3 px-4">Status</th><th class="py-3 px-4 text-right">Actions</th></tr></thead>
+                <thead><tr class="bg-slate-900 border-b border-slate-800 text-[11px] uppercase text-slate-400"><th class="py-3 px-4">Passport / Name</th><th class="py-3 px-4">Email &amp; Phone</th><th class="py-3 px-4">Role / Title</th><th class="py-3 px-4">Department</th><th class="py-3 px-4">Status</th><th class="py-3 px-4 text-right">Actions</th></tr></thead>
                 <tbody id="staffTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
               </table>
             </div>
@@ -857,6 +1007,140 @@
         <button onclick="closeModal('mobileMoreSheet'); switchWorkspaceTab('staff')" data-admin-only="true" class="p-3 rounded-xl border flex items-center gap-2"><i data-lucide="users-round" class="w-4 h-4 text-blue-400"></i><span>Staff</span></button>
         <button onclick="closeModal('mobileMoreSheet'); openSettingsModal()" class="p-3 rounded-xl border flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4"></i><span>Settings</span></button>
         <button onclick="closeModal('mobileMoreSheet'); logoutPortal()" class="p-3 rounded-xl border border-rose-500/30 text-rose-400 flex items-center gap-2"><i data-lucide="log-out" class="w-4 h-4"></i><span>Sign Out</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLIC ID VERIFICATION OVERLAY (#verifyView) -->
+  <div id="verifyView" class="hidden fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-md p-6 sm:p-8 text-center space-y-5">
+      <div class="flex items-center justify-center gap-2.5">
+        <img id="verifyBrandLogo" alt="Logo" class="w-10 h-10 rounded-xl object-cover border" />
+        <div class="text-left">
+          <h2 class="text-sm font-extrabold">Benz Integrate ICT</h2>
+          <p class="text-[11px] text-emerald-400 font-semibold">Official ID Verification Portal</p>
+        </div>
+      </div>
+      <div id="verifyResultBody" class="space-y-4"></div>
+      <button type="button" onclick="closeVerifyView()" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Return to Benz Integrate ICT Portal</button>
+    </div>
+  </div>
+
+  <!-- PROFILE EDITOR MODAL (With Passport Upload) -->
+  <div id="profileEditModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-lg p-6 my-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-base font-bold">Edit Staff / CEO Profile</h3>
+        <button onclick="closeModal('profileEditModal')" class="p-1 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="profileEditForm" class="space-y-3 text-xs">
+        <input type="hidden" id="pfStaffId" />
+        <div class="flex items-center gap-4 p-3 rounded-xl bg-slate-900 border border-slate-800">
+          <img id="pfPassportPreview" alt="Passport" class="w-16 h-20 rounded-lg object-cover border border-slate-700 bg-slate-800 shrink-0" />
+          <div class="space-y-1.5 flex-1">
+            <span class="font-bold block">Passport Photograph</span>
+            <p class="text-[11px] text-slate-400">Clear face portrait for the CR80 ID Card.</p>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer px-3 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i><span>Upload Passport</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePassportUpload(this)" />
+            </label>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Full Name</label><input type="text" id="pfFullName" required class="w-full px-3 py-2" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Role / Rank</label><select id="pfRole" class="w-full px-3 py-2"><option value="CEO / Founder">CEO / Founder</option><option value="Admin">Admin</option><option value="Staff">Staff</option></select></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Email</label><input type="email" id="pfEmail" required class="w-full px-3 py-2" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Phone</label><input type="tel" id="pfPhone" placeholder="07087079099" class="w-full px-3 py-2 font-mono" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Department / Desk</label><input type="text" id="pfDesk" placeholder="Management / ICT Hub" class="w-full px-3 py-2" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Blood Group</label><input type="text" id="pfBloodGroup" placeholder="e.g., O+" class="w-full px-3 py-2" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Issued Date</label><input type="date" id="pfIssued" class="w-full px-3 py-2 font-mono" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Valid Until</label><input type="date" id="pfExpiry" class="w-full px-3 py-2 font-mono" /></div>
+          <div class="sm:col-span-2"><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Emergency Contact</label><input type="text" id="pfEmergency" placeholder="Name & phone number" class="w-full px-3 py-2" /></div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold">Save Profile</button>
+          <button type="button" onclick="saveAndOpenIdCard()" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold">Save &amp; ID Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CR80 STAFF & CEO ID CARD MODAL (Front & Back Printable + Verification Barcode/QR) -->
+  <div id="idCardModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-3xl p-5 sm:p-6 my-auto space-y-5">
+      <div class="id-no-print flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">CR80 Standard ID Card (85.6mm × 53.98mm)</span>
+          <h3 id="idCardModalTitle" class="text-base font-extrabold">Official Staff / CEO ID Card</h3>
+        </div>
+        <button onclick="closeModal('idCardModal')" class="p-1.5 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- Print Stage: Front & Back -->
+      <div id="idCardPrintStage" class="flex flex-wrap items-center justify-center gap-6 p-4 rounded-xl bg-slate-900/60 border border-slate-800">
+        <!-- FRONT SIDE -->
+        <div class="cr80-card" id="idCardFront">
+          <div style="background:linear-gradient(135deg,#1d4ed8 0%,#059669 100%);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;color:#fff;">
+            <div style="display:flex;align-items:center;gap:7px;">
+              <img id="idcFrontLogo" alt="Logo" style="width:26px;height:26px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,0.5);" />
+              <div>
+                <div style="font-size:10px;font-weight:800;line-height:1.1;letter-spacing:-0.01em;">BENZ INTEGRATE ICT</div>
+                <div style="font-size:6.5px;opacity:0.9;font-weight:600;">One PC Variety Solution</div>
+              </div>
+            </div>
+            <span id="idcRoleBadge" style="background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.4);border-radius:99px;padding:2px 7px;font-size:6.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">STAFF</span>
+          </div>
+          <div style="padding:10px 12px;display:flex;gap:11px;align-items:center;">
+            <div style="width:66px;height:82px;border-radius:8px;overflow:hidden;border:2px solid #1d4ed8;background:#e2e8f0;flex-shrink:0;">
+              <img id="idcPassportImg" alt="Passport" style="width:100%;height:100%;object-fit:cover;" />
+            </div>
+            <div style="min-width:0;flex:1;line-height:1.35;">
+              <div id="idcFullName" style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Staff Name</div>
+              <div id="idcRoleText" style="font-size:8px;font-weight:700;color:#059669;text-transform:uppercase;margin-bottom:6px;">Role / Title</div>
+              <div style="font-size:7px;color:#334155;"><b>ID NO:</b> <span id="idcStaffId" style="font-family:monospace;font-weight:700;color:#0f172a;">USR-001</span></div>
+              <div style="font-size:7px;color:#334155;"><b>DEPT:</b> <span id="idcDesk">ICT Hub</span></div>
+              <div style="font-size:7px;color:#334155;"><b>PHONE:</b> <span id="idcPhone" style="font-family:monospace;">07087079099</span></div>
+              <div style="font-size:7px;color:#334155;"><b>BLOOD:</b> <span id="idcBlood">O+</span></div>
+            </div>
+          </div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:#0f172a;color:#e2e8f0;padding:4px 12px;display:flex;justify-content:space-between;align-items:center;font-size:6.3px;font-weight:600;">
+            <span>ISSUED: <span id="idcIssued">2026-01-01</span></span>
+            <span style="color:#6ee7b7;">VALID UNTIL: <span id="idcExpiry">2028-12-31</span></span>
+          </div>
+        </div>
+
+        <!-- BACK SIDE -->
+        <div class="cr80-card" id="idCardBack">
+          <div style="background:#0f172a;color:#fff;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:7px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">OFFICIAL VERIFICATION</span>
+            <span style="font-size:6.5px;color:#6ee7b7;font-weight:700;">BENZ ICT HUB</span>
+          </div>
+          <div style="padding:8px 12px;display:flex;gap:10px;align-items:center;">
+            <div id="idcQrBox" style="width:74px;height:74px;background:#fff;border:1px solid #cbd5e1;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:3px;flex-shrink:0;"></div>
+            <div style="font-size:6.4px;color:#334155;line-height:1.4;flex:1;">
+              <p style="margin:0 0 4px;">This card certifies the bearer as an authorized representative of <strong>Benz Integrate ICT</strong>.</p>
+              <p style="margin:0 0 4px;"><b>If found, please return to:</b><br/>Usuwe shops, LG Secretariat St., Gbajimba, Guma LGA, Benue State. Tel: 07087079099</p>
+              <p style="margin:0;"><b>Emergency:</b> <span id="idcEmergency">07087079099</span></p>
+            </div>
+          </div>
+          <div style="padding:0 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <svg id="idcBarcodeSvg" style="width:100%;max-height:36px;"></svg>
+            <div id="idcVerifyUrlText" style="font-size:5.6px;font-family:monospace;color:#64748b;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;"></div>
+          </div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(135deg,#1d4ed8 0%,#059669 100%);color:#fff;padding:3px 12px;text-align:center;font-size:6px;font-weight:700;">
+            Scan QR / Barcode to verify authenticity on our platform
+          </div>
+        </div>
+      </div>
+
+      <div class="id-no-print flex flex-wrap items-center justify-between gap-2 pt-1">
+        <a id="idcOpenVerifyLink" href="#" target="_blank" class="px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 text-emerald-400 hover:border-emerald-500">
+          <i data-lucide="shield-check" class="w-4 h-4"></i><span>Test Verify Link</span>
+        </a>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="printIdCardView()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i><span>Print CR80 Front &amp; Back</span></button>
+          <button type="button" onclick="downloadIdCardPDF()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="file-down" class="w-4 h-4"></i><span>Download PDF</span></button>
+        </div>
       </div>
     </div>
   </div>
@@ -974,7 +1258,10 @@
       <form id="resetPassForm" class="space-y-3">
         <input type="hidden" id="resetStaffId" />
         <p id="resetStaffLabel" class="text-xs text-slate-400"></p>
-        <input type="password" id="resetNewPassword" required minlength="6" placeholder="New password (min 6)" class="w-full px-3 py-2 font-mono" />
+        <div class="pw-toggle-wrap">
+          <input type="password" id="resetNewPassword" required minlength="6" placeholder="New password (min 6)" class="w-full px-3 py-2 font-mono" />
+          <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('resetNewPassword', this)" aria-label="Toggle password visibility"><i data-lucide="eye" class="w-4 h-4"></i></button>
+        </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Update Password</button>
       </form>
     </div>
@@ -1587,11 +1874,575 @@
     function escapeHtml(s) { return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function escapeJs(s) { return String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
 
-    /* Booklet Studio Stub (preserves UI controls & local workflow hooks) */
-    function bookletHandleFile(f) { if(!f) return; document.getElementById('bookletFileName').textContent = f.name; document.getElementById('bookletProcessBtn').disabled = false; }
-    function bookletReset() { document.getElementById('bookletFileName').textContent = 'No document selected'; document.getElementById('bookletProcessBtn').disabled = true; document.getElementById('bookletResults').classList.add('hidden'); }
-    function bookletProcess() { showToast('Booklet imposition ready.', 'success'); }
-    function bookletDownload(fmt) { showToast(`Preparing ${fmt.toUpperCase()}...`, 'info'); }
+    /* -------------------------------------------------------------------- */
+    /* PASSWORD VISIBILITY EYE TOGGLE                                        */
+    /* -------------------------------------------------------------------- */
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      btn.innerHTML = isHidden
+        ? '<i data-lucide="eye-off" class="w-4 h-4"></i>'
+        : '<i data-lucide="eye" class="w-4 h-4"></i>';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* -------------------------------------------------------------------- */
+    /* PROFESSIONAL DOCUMENT EDITOR & REAL BOOKLET IMPOSITION ENGINE         */
+    /* -------------------------------------------------------------------- */
+    const BK_STATE = {
+      file: null,
+      extractedDocxHtml: '',
+      pages: [],      // array of PNG data URLs (1 per A5 page)
+      sheets: [],     // array of { front: [leftIdx, rightIdx], back: [leftIdx, rightIdx] }
+      mode: 'upload'
+    };
+
+    function switchBookletMode(mode) {
+      BK_STATE.mode = mode;
+      document.getElementById('bkUploadPane')?.classList.toggle('hidden', mode !== 'upload');
+      document.getElementById('bkEditorPane')?.classList.toggle('hidden', mode !== 'editor');
+      document.getElementById('bkModeUploadBtn').className = mode === 'upload'
+        ? 'px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold inline-flex items-center gap-1.5'
+        : 'px-4 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5';
+      document.getElementById('bkModeEditorBtn').className = mode === 'editor'
+        ? 'px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold inline-flex items-center gap-1.5'
+        : 'px-4 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function docExec(cmd, val = null) {
+      document.getElementById('bkDocEditor')?.focus();
+      document.execCommand(cmd, false, val);
+    }
+
+    function docInsertPageBreak() {
+      const editor = document.getElementById('bkDocEditor');
+      if (!editor) return;
+      editor.focus();
+      document.execCommand('insertHTML', false, '<div class="page-break-marker">PAGE BREAK</div><p><br></p>');
+    }
+
+    function docAutoBeautify() {
+      const editor = document.getElementById('bkDocEditor');
+      if (!editor) return;
+      editor.querySelectorAll('h1').forEach(el => { el.style.cssText = 'color:#0f172a;font-size:22px;font-weight:800;margin:0 0 10px;border-bottom:2px solid #2563eb;padding-bottom:4px;'; });
+      editor.querySelectorAll('h2').forEach(el => { el.style.cssText = 'color:#1d4ed8;font-size:15px;font-weight:700;margin:14px 0 6px;'; });
+      editor.querySelectorAll('p').forEach(el => { el.style.cssText = 'text-align:justify;line-height:1.65;margin:0 0 10px;color:#1e293b;'; });
+      editor.querySelectorAll('li').forEach(el => { el.style.cssText = 'margin:0 0 4px;line-height:1.55;color:#1e293b;'; });
+      showToast('Layout polished with executive typography!', 'success');
+    }
+
+    function bookletHandleFile(f) {
+      if (!f) return;
+      BK_STATE.file = f;
+      document.getElementById('bookletFileName').textContent = `${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+      document.getElementById('bookletProcessBtn').disabled = false;
+      const sendBtn = document.getElementById('bookletSendToEditorBtn');
+      if (sendBtn) sendBtn.classList.toggle('hidden', !f.name.toLowerCase().endsWith('.docx'));
+      document.getElementById('bookletStatus').textContent = 'Ready to arrange pages or edit in the Document Editor.';
+    }
+
+    async function bookletLoadIntoEditor() {
+      if (!BK_STATE.file || !BK_STATE.file.name.toLowerCase().endsWith('.docx')) return;
+      try {
+        if (!window.mammoth) return showToast('DOCX reader still loading, please retry.', 'warning');
+        const buf = await BK_STATE.file.arrayBuffer();
+        const res = await window.mammoth.convertToHtml({ arrayBuffer: buf });
+        document.getElementById('bkDocEditor').innerHTML = res.value || '<p>Empty document</p>';
+        document.getElementById('bkDocTitle').value = BK_STATE.file.name.replace(/\.docx$/i, '');
+        switchBookletMode('editor');
+        showToast('DOCX loaded into Document Editor!', 'success');
+      } catch (err) {
+        showToast('Could not read DOCX: ' + err.message, 'error');
+      }
+    }
+
+    function bookletReset() {
+      BK_STATE.file = null; BK_STATE.pages = []; BK_STATE.sheets = [];
+      document.getElementById('bookletFileName').textContent = 'No document selected';
+      document.getElementById('bookletProcessBtn').disabled = true;
+      document.getElementById('bookletSendToEditorBtn')?.classList.add('hidden');
+      document.getElementById('bookletResults')?.classList.add('hidden');
+      document.getElementById('bookletProgressWrap')?.classList.add('hidden');
+    }
+
+    function setBkProgress(pct, text) {
+      const wrap = document.getElementById('bookletProgressWrap');
+      wrap?.classList.remove('hidden');
+      document.getElementById('bookletProgressPct').textContent = `${Math.round(pct)}%`;
+      document.getElementById('bookletProgressBar').style.width = `${Math.round(pct)}%`;
+      document.getElementById('bookletProgressText').textContent = text;
+    }
+
+    function computeBookletSheets(totalPages) {
+      const padded = Math.ceil(totalPages / 4) * 4;
+      const numSheets = padded / 4;
+      const sheets = [];
+      for (let s = 0; s < numSheets; s++) {
+        const frontLeft = padded - (s * 2);
+        const frontRight = 1 + (s * 2);
+        const backLeft = 2 + (s * 2);
+        const backRight = padded - 1 - (s * 2);
+        sheets.push({
+          front: [frontLeft <= totalPages ? frontLeft - 1 : -1, frontRight <= totalPages ? frontRight - 1 : -1],
+          back: [backLeft <= totalPages ? backLeft - 1 : -1, backRight <= totalPages ? backRight - 1 : -1]
+        });
+      }
+      return { padded, sheets };
+    }
+
+    async function renderHtmlChunkToA5Canvas(htmlChunk, titleText) {
+      const w = 740, h = 1050; // crisp A5 ratio
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      // Clean subtle border header
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(44, 38, w - 88, 3);
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 14px Arial, sans-serif';
+      ctx.fillText(titleText || 'Benz Integrate ICT', 44, 62);
+
+      // Strip tags into structured lines for reliable canvas text rendering
+      const tmp = document.createElement('div');
+      tmp.innerHTML = htmlChunk;
+      let y = 104;
+      const maxW = w - 88;
+
+      const wrapDraw = (text, font, color, lineH, extraGap = 0) => {
+        ctx.font = font; ctx.fillStyle = color;
+        const words = String(text || '').trim().split(/\s+/);
+        let line = '';
+        for (const word of words) {
+          const test = line ? line + ' ' + word : word;
+          if (ctx.measureText(test).width > maxW && line) {
+            if (y > h - 60) break;
+            ctx.fillText(line, 44, y);
+            y += lineH;
+            line = word;
+          } else line = test;
+        }
+        if (line && y <= h - 60) { ctx.fillText(line, 44, y); y += lineH + extraGap; }
+      };
+
+      const children = Array.from(tmp.childNodes);
+      for (const node of children) {
+        if (y > h - 60) break;
+        const tag = (node.nodeName || '').toUpperCase();
+        if (tag === 'H1') wrapDraw(node.textContent, 'bold 30px Arial, sans-serif', '#0f172a', 38, 12);
+        else if (tag === 'H2') wrapDraw(node.textContent, 'bold 22px Arial, sans-serif', '#1d4ed8', 30, 8);
+        else if (tag === 'H3') wrapDraw(node.textContent, 'bold 18px Arial, sans-serif', '#334155', 26, 6);
+        else if (tag === 'UL' || tag === 'OL') {
+          Array.from(node.querySelectorAll('li')).forEach((li, i) => {
+            const prefix = tag === 'OL' ? `${i + 1}. ` : '• ';
+            wrapDraw(prefix + li.textContent, '18px Georgia, serif', '#1e293b', 26, 4);
+          });
+          y += 6;
+        } else if ((node.textContent || '').trim()) {
+          wrapDraw(node.textContent, '18px Georgia, serif', '#1e293b', 27, 10);
+        }
+      }
+      return canvas.toDataURL('image/png');
+    }
+
+    async function bookletProcessFromEditor() {
+      const editor = document.getElementById('bkDocEditor');
+      const title = document.getElementById('bkDocTitle')?.value || 'Booklet Document';
+      if (!editor) return;
+      setBkProgress(20, 'Splitting editor content into A5 pages...');
+      const rawHtml = editor.innerHTML;
+      const chunks = rawHtml.split(/<div class="page-break-marker">.*?<\/div>/i).filter(c => c.trim().length > 0);
+      if (!chunks.length) return showToast('Document editor is empty.', 'warning');
+      const pages = [];
+      for (let i = 0; i < chunks.length; i++) {
+        pages.push(await renderHtmlChunkToA5Canvas(chunks[i], title));
+        setBkProgress(25 + ((i + 1) / chunks.length) * 65, `Rendering page ${i + 1} of ${chunks.length}...`);
+      }
+      BK_STATE.pages = pages;
+      const imp = computeBookletSheets(pages.length);
+      BK_STATE.sheets = imp.sheets;
+      renderBookletPreview(pages.length, imp.padded);
+      setBkProgress(100, 'Booklet imposition ready!');
+      showToast(`Arranged ${pages.length} page(s) onto ${imp.sheets.length} A4 sheet(s)!`, 'success');
+    }
+
+    async function bookletProcess() {
+      if (!BK_STATE.file) return showToast('Select a PDF or DOCX file first.', 'warning');
+      const name = BK_STATE.file.name.toLowerCase();
+      try {
+        BK_STATE.pages = [];
+        if (name.endsWith('.pdf')) {
+          if (!window.pdfjsLib) return showToast('PDF.js still loading, retry in a moment.', 'warning');
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          setBkProgress(10, 'Reading PDF pages...');
+          const buf = await BK_STATE.file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          const dpi = parseInt(document.getElementById('bookletResolution')?.value || '150', 10);
+          const scale = Math.min(2.2, dpi / 96);
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const vp = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = vp.width; canvas.height = vp.height;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+            BK_STATE.pages.push(canvas.toDataURL('image/png'));
+            setBkProgress(15 + (i / pdf.numPages) * 75, `Rendering PDF page ${i}/${pdf.numPages}...`);
+          }
+        } else if (name.endsWith('.docx')) {
+          if (!window.mammoth) return showToast('DOCX reader still loading, retry.', 'warning');
+          setBkProgress(20, 'Extracting DOCX content...');
+          const buf = await BK_STATE.file.arrayBuffer();
+          const res = await window.mammoth.convertToHtml({ arrayBuffer: buf });
+          document.getElementById('bkDocEditor').innerHTML = res.value || '<p>Empty document</p>';
+          document.getElementById('bkDocTitle').value = BK_STATE.file.name.replace(/\.docx$/i, '');
+          await bookletProcessFromEditor();
+          return;
+        }
+        const imp = computeBookletSheets(BK_STATE.pages.length);
+        BK_STATE.sheets = imp.sheets;
+        renderBookletPreview(BK_STATE.pages.length, imp.padded);
+        setBkProgress(100, 'Imposition complete!');
+        showToast(`Booklet ready: ${BK_STATE.sheets.length} sheet(s)!`, 'success');
+      } catch (err) {
+        showToast('Booklet error: ' + err.message, 'error');
+      }
+    }
+
+    function renderBookletPreview(origCount, paddedCount) {
+      const results = document.getElementById('bookletResults');
+      results?.classList.remove('hidden');
+      document.getElementById('bookletSummary').textContent =
+        `${origCount} content page(s) padded to ${paddedCount} • ${BK_STATE.sheets.length} A4 landscape duplex sheet(s).`;
+      const grid = document.getElementById('bookletPreviewGrid');
+      grid.innerHTML = BK_STATE.sheets.map((sh, idx) => {
+        const label = (i) => i >= 0 ? `P.${i + 1}` : 'Blank';
+        const thumb = (i) => i >= 0
+          ? `<img src="${BK_STATE.pages[i]}" alt="P${i + 1}" class="w-1/2 aspect-[148/210] object-contain bg-white border border-slate-300" />`
+          : `<div class="w-1/2 aspect-[148/210] bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-[10px] text-slate-400">Blank</div>`;
+        return `
+          <div class="bk-card p-3 space-y-2">
+            <div class="flex justify-between text-[11px] font-bold"><span>Sheet ${idx + 1} — Front</span><span class="font-mono text-blue-400">${label(sh.front[0])} | ${label(sh.front[1])}</span></div>
+            <div class="flex">${thumb(sh.front[0])}${thumb(sh.front[1])}</div>
+            <div class="flex justify-between text-[11px] font-bold pt-1"><span>Sheet ${idx + 1} — Back</span><span class="font-mono text-emerald-400">${label(sh.back[0])} | ${label(sh.back[1])}</span></div>
+            <div class="flex">${thumb(sh.back[0])}${thumb(sh.back[1])}</div>
+          </div>`;
+      }).join('');
+    }
+
+    async function bookletDownload(fmt) {
+      const title = (document.getElementById('bkDocTitle')?.value || 'Benz-Booklet').replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (fmt === 'pdf') {
+        if (!BK_STATE.sheets.length) return showToast('Click "Arrange booklet pages" first.', 'warning');
+        if (!window.jspdf?.jsPDF) return showToast('PDF engine still loading.', 'warning');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }); // 297 x 210 mm
+        const foldMarks = document.getElementById('bookletFoldMarks')?.checked;
+        let first = true;
+        for (const sh of BK_STATE.sheets) {
+          for (const side of [sh.front, sh.back]) {
+            if (!first) pdf.addPage('a4', 'landscape');
+            first = false;
+            if (side[0] >= 0) pdf.addImage(BK_STATE.pages[side[0]], 'PNG', 0, 0, 148.5, 210);
+            if (side[1] >= 0) pdf.addImage(BK_STATE.pages[side[1]], 'PNG', 148.5, 0, 148.5, 210);
+            if (foldMarks) {
+              pdf.setDrawColor(148, 163, 184);
+              pdf.setLineDashPattern([2, 2], 0);
+              pdf.line(148.5, 0, 148.5, 210);
+              pdf.setLineDashPattern([], 0);
+            }
+          }
+        }
+        pdf.save(`${title}-A5-Booklet.pdf`);
+        showToast(`Downloaded ${title}-A5-Booklet.pdf`, 'success');
+      } else if (fmt === 'docx') {
+        // Export Word-compatible document containing the styled content & booklet imposition note
+        const editorHtml = document.getElementById('bkDocEditor')?.innerHTML || '';
+        const wordDoc = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+          <head><meta charset="utf-8"><title>${title}</title>
+          <style>
+            @page { size: 297mm 210mm; margin: 12mm; }
+            body { font-family: Calibri, Arial, sans-serif; color: #0f172a; line-height: 1.5; }
+            h1 { color: #0f172a; font-size: 20pt; border-bottom: 2px solid #1d4ed8; padding-bottom: 4px; }
+            h2 { color: #1d4ed8; font-size: 14pt; }
+            .page-break-marker { page-break-before: always; color: #64748b; font-size: 8pt; text-align: center; }
+          </style></head>
+          <body>
+            ${BK_STATE.sheets.length ? `<div style="margin-bottom:10px;padding:6px 10px;background:#eff6ff;border:1px solid #bfdbfe;font-size:9pt;"><b>A5 Booklet Summary:</b> ${BK_STATE.pages.length} page(s) arranged onto ${BK_STATE.sheets.length} A4 duplex sheet(s).</div>` : ''}
+            ${editorHtml}
+          </body></html>`;
+        const blob = new Blob(['\ufeff', wordDoc], { type: 'application/msword' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${title}-Booklet.doc`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast(`Downloaded ${title}-Booklet.doc (opens in Microsoft Word / WPS)!`, 'success');
+      }
+    }
+
+    /* -------------------------------------------------------------------- */
+    /* STAFF & CEO PROFILES + PASSPORT PHOTO + CR80 ID CARD & VERIFICATION  */
+    /* -------------------------------------------------------------------- */
+    const DEFAULT_PASSPORT_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 150'%3E%3Crect width='120' height='150' fill='%23cbd5e1'/%3E%3Ccircle cx='60' cy='52' r='26' fill='%2364748b'/%3E%3Cpath d='M18 142c0-26 19-42 42-42s42 16 42 42' fill='%2364748b'/%3E%3C/svg%3E";
+    let ACTIVE_PROFILE_PASSPORT = DEFAULT_PASSPORT_SVG;
+    let ACTIVE_ID_STAFF = null;
+
+    function getProfilesKey() { return 'benz_ict_profiles_v1'; }
+    function loadSavedProfiles() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(getProfilesKey()) || 'null');
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch (_) {}
+      return null;
+    }
+    function saveProfilesToLocal() {
+      try { localStorage.setItem(getProfilesKey(), JSON.stringify(STATE.staff)); } catch (_) {}
+    }
+
+    function ensureSeedProfiles() {
+      const saved = loadSavedProfiles();
+      if (saved) STATE.staff = saved;
+      if (!STATE.staff.length) {
+        STATE.staff = [
+          {
+            Staff_ID: 'BI-CEO-001', Full_Name: 'Bernard Terkula (CEO)', Email: 'benzintegrateict@gmail.com',
+            Phone: '07087079099', Role: 'CEO / Founder', Assigned_Desk: 'Executive Management',
+            Blood_Group: 'O+', Emergency_Contact: '07087079099', Status: 'Active',
+            Issued_Date: '2026-01-01', Expiry_Date: '2028-12-31', Passport_URL: DEFAULT_PASSPORT_SVG
+          }
+        ];
+        saveProfilesToLocal();
+      }
+    }
+
+    // Override renderStaffTable with Passport, Edit Profile & One-Click ID Card buttons
+    renderStaffTable = function() {
+      ensureSeedProfiles();
+      const tbody = document.getElementById('staffTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = STATE.staff.map(s => {
+        const pass = s.Passport_URL || DEFAULT_PASSPORT_SVG;
+        return `
+          <tr>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2.5">
+                <img src="${escapeHtml(pass)}" alt="Passport" class="w-9 h-10 rounded-lg object-cover border border-slate-700 shrink-0" />
+                <div>
+                  <div class="font-bold">${escapeHtml(s.Full_Name)}</div>
+                  <div class="text-[10px] font-mono text-blue-400">${escapeHtml(s.Staff_ID)}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4 font-mono">
+              <div>${escapeHtml(s.Email)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(s.Phone || '07087079099')}</div>
+            </td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 text-[10px] font-bold">${escapeHtml(s.Role)}</span></td>
+            <td class="py-3 px-4">${escapeHtml(s.Assigned_Desk || 'ICT Hub')}</td>
+            <td class="py-3 px-4"><span class="text-emerald-400 font-bold text-xs">${escapeHtml(s.Status || 'Active')}</span></td>
+            <td class="py-3 px-4 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="openProfileModal('${escapeJs(s.Staff_ID)}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold hover:border-blue-500">Edit</button>
+                <button type="button" onclick="openIdCardModal('${escapeJs(s.Staff_ID)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold inline-flex items-center gap-1"><i data-lucide="id-card" class="w-3.5 h-3.5"></i>ID Card</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    function openProfileModal(staffId = '') {
+      ensureSeedProfiles();
+      const s = STATE.staff.find(x => x.Staff_ID === staffId) || null;
+      document.getElementById('pfStaffId').value = s ? s.Staff_ID : `BI-STF-${Math.floor(100 + Math.random() * 900)}`;
+      document.getElementById('pfFullName').value = s ? s.Full_Name : '';
+      document.getElementById('pfRole').value = s ? (s.Role || 'Staff') : 'Staff';
+      document.getElementById('pfEmail').value = s ? (s.Email || '') : '';
+      document.getElementById('pfPhone').value = s ? (s.Phone || '07087079099') : '07087079099';
+      document.getElementById('pfDesk').value = s ? (s.Assigned_Desk || 'ICT Hub') : 'Front Desk';
+      document.getElementById('pfBloodGroup').value = s ? (s.Blood_Group || 'O+') : 'O+';
+      document.getElementById('pfIssued').value = s ? (s.Issued_Date || '2026-01-01') : new Date().toISOString().split('T')[0];
+      document.getElementById('pfExpiry').value = s ? (s.Expiry_Date || '2028-12-31') : '2028-12-31';
+      document.getElementById('pfEmergency').value = s ? (s.Emergency_Contact || '07087079099') : '07087079099';
+      ACTIVE_PROFILE_PASSPORT = s?.Passport_URL || DEFAULT_PASSPORT_SVG;
+      document.getElementById('pfPassportPreview').src = ACTIVE_PROFILE_PASSPORT;
+      openModal('profileEditModal');
+    }
+
+    function handlePassportUpload(input) {
+      if (!input.files?.[0]) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        ACTIVE_PROFILE_PASSPORT = reader.result;
+        document.getElementById('pfPassportPreview').src = reader.result;
+        showToast('Passport photo loaded!', 'success');
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+
+    function commitProfileForm() {
+      const id = document.getElementById('pfStaffId').value.trim();
+      const profile = {
+        Staff_ID: id,
+        Full_Name: document.getElementById('pfFullName').value.trim(),
+        Role: document.getElementById('pfRole').value,
+        Email: document.getElementById('pfEmail').value.trim(),
+        Phone: document.getElementById('pfPhone').value.trim(),
+        Assigned_Desk: document.getElementById('pfDesk').value.trim(),
+        Blood_Group: document.getElementById('pfBloodGroup').value.trim() || 'O+',
+        Issued_Date: document.getElementById('pfIssued').value,
+        Expiry_Date: document.getElementById('pfExpiry').value,
+        Emergency_Contact: document.getElementById('pfEmergency').value.trim(),
+        Passport_URL: ACTIVE_PROFILE_PASSPORT,
+        Status: 'Active'
+      };
+      const idx = STATE.staff.findIndex(x => x.Staff_ID === id);
+      if (idx >= 0) STATE.staff[idx] = { ...STATE.staff[idx], ...profile };
+      else STATE.staff.unshift(profile);
+      saveProfilesToLocal();
+      renderStaffTable();
+      closeModal('profileEditModal');
+      showToast(`Saved profile for ${profile.Full_Name}!`, 'success');
+      return profile;
+    }
+
+    document.getElementById('profileEditForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      commitProfileForm();
+    });
+
+    function saveAndOpenIdCard() {
+      const p = commitProfileForm();
+      openIdCardModal(p.Staff_ID);
+    }
+
+    function getVerifyUrl(staffId) {
+      const base = window.location.origin + window.location.pathname;
+      return `${base}?verify=${encodeURIComponent(staffId)}`;
+    }
+
+    function openIdCardModal(staffId) {
+      ensureSeedProfiles();
+      const s = STATE.staff.find(x => x.Staff_ID === staffId) || STATE.staff[0];
+      if (!s) return showToast('No profile found.', 'warning');
+      ACTIVE_ID_STAFF = s;
+
+      document.getElementById('idCardModalTitle').textContent = `${s.Full_Name} — CR80 ID Card`;
+      document.getElementById('idcFrontLogo').src = STATE.logoDataUrl || DEFAULT_LOGO_DATA_URI;
+      document.getElementById('idcPassportImg').src = s.Passport_URL || DEFAULT_PASSPORT_SVG;
+      document.getElementById('idcFullName').textContent = s.Full_Name;
+      document.getElementById('idcRoleText').textContent = s.Role;
+      document.getElementById('idcRoleBadge').textContent = String(s.Role || 'STAFF').toUpperCase().split('/')[0].trim();
+      document.getElementById('idcStaffId').textContent = s.Staff_ID;
+      document.getElementById('idcDesk').textContent = s.Assigned_Desk || 'ICT Hub';
+      document.getElementById('idcPhone').textContent = s.Phone || '07087079099';
+      document.getElementById('idcBlood').textContent = s.Blood_Group || 'O+';
+      document.getElementById('idcIssued').textContent = s.Issued_Date || '2026-01-01';
+      document.getElementById('idcExpiry').textContent = s.Expiry_Date || '2028-12-31';
+      document.getElementById('idcEmergency').textContent = s.Emergency_Contact || '07087079099';
+
+      const verifyUrl = getVerifyUrl(s.Staff_ID);
+      document.getElementById('idcVerifyUrlText').textContent = verifyUrl;
+      document.getElementById('idcOpenVerifyLink').href = verifyUrl;
+
+      // Render QR code
+      const qrBox = document.getElementById('idcQrBox');
+      qrBox.innerHTML = '';
+      if (window.QRCode) {
+        new window.QRCode(qrBox, { text: verifyUrl, width: 66, height: 66, correctLevel: window.QRCode.CorrectLevel.M });
+      }
+      // Render Barcode (CODE128)
+      if (window.JsBarcode) {
+        try {
+          window.JsBarcode('#idcBarcodeSvg', s.Staff_ID, {
+            format: 'CODE128', lineColor: '#0f172a', width: 1.4, height: 28,
+            displayValue: true, fontSize: 9, margin: 2
+          });
+        } catch (_) {}
+      }
+
+      openModal('idCardModal');
+    }
+
+    function printIdCardView() {
+      document.body.classList.add('printing-idcard');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-idcard'), 600);
+    }
+
+    async function downloadIdCardPDF() {
+      const s = ACTIVE_ID_STAFF;
+      if (!s || !window.jspdf?.jsPDF) return showToast('PDF engine not ready.', 'warning');
+      try {
+        const frontEl = document.getElementById('idCardFront');
+        const backEl = document.getElementById('idCardBack');
+        const fCanvas = await window.html2canvas(frontEl, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+        const bCanvas = await window.html2canvas(backEl, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(12);
+        pdf.text(`Benz Integrate ICT — CR80 ID Card (${s.Full_Name})`, 105, 18, { align: 'center' });
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5);
+        pdf.text('Cut along dashed lines (Standard CR80: 85.6mm × 53.98mm). Front & Back side by side.', 105, 24, { align: 'center' });
+        pdf.addImage(fCanvas.toDataURL('image/png'), 'PNG', 15, 34, 85.6, 53.98);
+        pdf.addImage(bCanvas.toDataURL('image/png'), 'PNG', 109.4, 34, 85.6, 53.98);
+        pdf.setDrawColor(100, 116, 139); pdf.setLineDashPattern([1.5, 1.5], 0);
+        pdf.rect(15, 34, 85.6, 53.98); pdf.rect(109.4, 34, 85.6, 53.98);
+        pdf.save(`Benz-ID-Card-${String(s.Staff_ID).replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`);
+        showToast('Downloaded CR80 ID Card PDF!', 'success');
+      } catch (err) {
+        showToast('ID PDF error: ' + err.message, 'error');
+      }
+    }
+
+    /* Live Verification Check on Page Load (?verify=STAFF_ID) */
+    function checkUrlIdVerification() {
+      const params = new URLSearchParams(window.location.search);
+      const verifyId = params.get('verify');
+      if (!verifyId) return;
+      ensureSeedProfiles();
+      const s = STATE.staff.find(x => String(x.Staff_ID).toLowerCase() === verifyId.toLowerCase());
+      document.getElementById('verifyBrandLogo').src = STATE.logoDataUrl || DEFAULT_LOGO_DATA_URI;
+      const body = document.getElementById('verifyResultBody');
+      if (s && String(s.Status || 'Active').toLowerCase() === 'active') {
+        body.innerHTML = `
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold">
+            <i data-lucide="badge-check" class="w-4 h-4"></i> VERIFIED &amp; ACTIVE
+          </div>
+          <img src="${escapeHtml(s.Passport_URL || DEFAULT_PASSPORT_SVG)}" class="w-24 h-28 rounded-xl object-cover border-2 border-emerald-500 mx-auto" />
+          <div class="space-y-1 text-xs">
+            <div class="text-base font-extrabold">${escapeHtml(s.Full_Name)}</div>
+            <div class="text-emerald-400 font-bold">${escapeHtml(s.Role)}</div>
+            <div class="font-mono text-slate-400">ID: ${escapeHtml(s.Staff_ID)} • ${escapeHtml(s.Assigned_Desk || 'ICT Hub')}</div>
+            <div class="text-slate-400">Valid: ${escapeHtml(s.Issued_Date || '2026-01-01')} to ${escapeHtml(s.Expiry_Date || '2028-12-31')}</div>
+          </div>`;
+      } else {
+        body.innerHTML = `
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-extrabold">
+            <i data-lucide="shield-alert" class="w-4 h-4"></i> ID NOT FOUND / INACTIVE
+          </div>
+          <p class="text-xs text-slate-400">ID code <strong class="font-mono">${escapeHtml(verifyId)}</strong> could not be verified as an active staff member.</p>`;
+      }
+      document.getElementById('verifyView').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeVerifyView() {
+      document.getElementById('verifyView').classList.add('hidden');
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ensureSeedProfiles();
+      checkUrlIdVerification();
+    });
   </script>
 </body>
 </html>
