@@ -148,7 +148,7 @@ function setupDatabase() {
   ]);
 
   getOrCreateDriveFolder(CONFIG.DRIVE_FOLDER_NAME);
-  Logger.log("Database setup complete with Staff_Users, Executed_Jobs, and all 16 services.");
+  Logger.log("Database setup complete with Staff_Users, Executed_Jobs, and all 17 services.");
 }
 
 /**
@@ -259,6 +259,7 @@ function doGet(e) {
           portfolio: portfolio.reverse(),
           students: getSheetData(TABS.STUDENTS).reverse(),
           staff: staffList,
+          weeklyHistory: getSheetData(TABS.WEEKLY).reverse(),
           analytics: analytics
         }
       });
@@ -743,9 +744,9 @@ function upsertStudentRecord(ss, data) {
   let sheet = ss.getSheetByName(TABS.STUDENTS);
   if (!sheet) {
     sheet = getOrCreateSheet(ss, TABS.STUDENTS, [
-      "Admission_ID", "Full_Name", "Course", "Cohort", "Phone",
+      "Admission_ID", "Full_Name", "Course", "Duration_Months", "Phone",
       "Fee_Total", "Fee_Paid", "Balance", "Status", "Enrolled_Date",
-      "Expiry_Date", "Passport_URL", "Timestamp"
+      "Expiry_Date", "Passport_URL", "Payments_JSON", "Timestamp"
     ]);
   }
   const admId = String(data.Admission_ID || "").trim();
