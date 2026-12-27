@@ -29,7 +29,8 @@ const TABS = {
   WEEKLY: "Weekly_Analytics",
   STAFF: "Staff_Users",
   PORTFOLIO: "Executed_Jobs",
-  CONFIG: "Config_Auth"
+  CONFIG: "Config_Auth",
+  STUDENTS: "Students_Enrollments"
 };
 
 const FLYER_SERVICES = [
@@ -48,7 +49,8 @@ const FLYER_SERVICES = [
   "Software Installation",
   "Computer Maintenance",
   "Website Design & Development",
-  "Autonomous Agentic AI Development"
+  "Autonomous Agentic AI Development",
+  "Computer Training"
 ];
 
 /**
@@ -137,6 +139,14 @@ function setupDatabase() {
     cfgSheet.appendRow(["REPORT_EMAIL", CONFIG.REPORT_EMAIL]);
   }
 
+  
+  // Computer Training Students Enrollment & Verification
+  getOrCreateSheet(ss, TABS.STUDENTS, [
+    "Admission_ID", "Full_Name", "Course", "Duration_Months", "Phone",
+    "Fee_Total", "Fee_Paid", "Balance", "Status", "Enrolled_Date",
+    "Expiry_Date", "Passport_URL", "Payments_JSON", "Timestamp"
+  ]);
+
   getOrCreateDriveFolder(CONFIG.DRIVE_FOLDER_NAME);
   Logger.log("Database setup complete with Staff_Users, Executed_Jobs, and all 16 services.");
 }
@@ -172,6 +182,16 @@ function doGet(e) {
         services: FLYER_SERVICES,
         executedJobs: visibleJobs
       });
+    }
+
+    
+    // Public Student Verification Endpoint
+    if (action === "verifyStudent") {
+      const admId = (params.admissionId || "").trim().toLowerCase();
+      const allStudents = getSheetData(TABS.STUDENTS);
+      const stu = allStudents.find(s => String(s.Admission_ID || "").toLowerCase() === admId);
+      if (!stu) return jsonResponse({ status: "error", message: "Student ID not found." });
+      return jsonResponse({ status: "success", student: stu });
     }
 
     // Email + Password Login Check
@@ -237,6 +257,7 @@ function doGet(e) {
           links: links.reverse(),
           prompts: prompts.reverse(),
           portfolio: portfolio.reverse(),
+          students: getSheetData(TABS.STUDENTS).reverse(),
           staff: staffList,
           analytics: analytics
         }
@@ -290,6 +311,16 @@ function doPost(e) {
 
       case "addPrompt":
         return jsonResponse(addPromptEntry(ss, payload));
+
+      
+      case "upsertStudent":
+        return jsonResponse(upsertStudentRecord(ss, payload));
+
+      case "deleteStudent":
+        if (authUser.Role !== "Admin") {
+          return jsonResponse({ status: "error", message: "Admin permission required." });
+        }
+        return jsonResponse(deleteRowById(ss, TABS.STUDENTS, "Admission_ID", payload.admissionId));
 
       case "addExecutedJob":
         return jsonResponse(addExecutedJob(ss, payload, actor));
@@ -706,6 +737,49 @@ function generateAndEmailWeeklyReport() {
  * HELPERS
  * ============================================================================
  */
+
+
+function upsertStudentRecord(ss, data) {
+  let sheet = ss.getSheetByName(TABS.STUDENTS);
+  if (!sheet) {
+    sheet = getOrCreateSheet(ss, TABS.STUDENTS, [
+      "Admission_ID", "Full_Name", "Course", "Cohort", "Phone",
+      "Fee_Total", "Fee_Paid", "Balance", "Status", "Enrolled_Date",
+      "Expiry_Date", "Passport_URL", "Timestamp"
+    ]);
+  }
+  const admId = String(data.Admission_ID || "").trim();
+  if (!admId) return { status: "error", message: "Admission ID is required." };
+  const feeTotal = parseFloat(data.Fee_Total) || 0;
+  const feePaid = parseFloat(data.Fee_Paid) || 0;
+  const balance = Math.max(0, feeTotal - feePaid);
+  const rowValues = [
+    admId,
+    data.Full_Name || "",
+    data.Course || "Computer Training",
+    parseInt(data.Duration_Months, 10) || 3,
+    data.Phone || "",
+    feeTotal,
+    feePaid,
+    balance,
+    data.Status || "Active",
+    data.Enrolled_Date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"),
+    data.Expiry_Date || "2026-12-31",
+    data.Passport_URL || "",
+    data.Payments_JSON || "[]",
+    new Date()
+  ];
+  const all = sheet.getDataRange().getValues();
+  const idIdx = all[0].indexOf("Admission_ID");
+  for (let i = 1; i < all.length; i++) {
+    if (String(all[i][idIdx]).toLowerCase() === admId.toLowerCase()) {
+      sheet.getRange(i + 1, 1, 1, rowValues.length).setValues([rowValues]);
+      return { status: "success", admissionId: admId, mode: "updated" };
+    }
+  }
+  sheet.appendRow(rowValues);
+  return { status: "success", admissionId: admId, mode: "created" };
+}
 
 function getBusinessProfile() {
   return {

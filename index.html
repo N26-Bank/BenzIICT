@@ -336,8 +336,10 @@
       body.printing-receipt #receiptPrintArea {
         width: 122mm !important; max-width: 122mm !important; max-height: 185mm !important;
         padding: 5mm 6mm !important;
-        background: #fff !important; color: #0f172a !important;
-        border: 1.5px solid #0f172a !important; border-radius: 3mm !important;
+        background: #fff !important; color: #000000 !important;
+        border: 2px solid #000000 !important;
+        font-weight: 600 !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; border-radius: 3mm !important;
         font-family: Arial, Helvetica, sans-serif !important;
         font-size: 9pt !important; line-height: 1.3 !important;
         letter-spacing: 0 !important; box-shadow: none !important;
@@ -471,7 +473,7 @@
               <i data-lucide="phone" class="w-4 h-4 text-blue-400"></i><span>Call 07087079099</span>
             </a>
             <a href="#servicesSection" class="px-4 py-3 rounded-xl text-slate-300 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
-              <span>Explore 16 Services</span><i data-lucide="arrow-down" class="w-4 h-4"></i>
+              <span>Explore 17 Services</span><i data-lucide="arrow-down" class="w-4 h-4"></i>
             </a>
           </div>
         </div>
@@ -484,7 +486,7 @@
             <p id="pubAddress" class="text-sm font-semibold leading-relaxed">Usuwe shops Local Government Secretariat street, Godon's house Gbajimba, Guma LGA, Benue State.</p>
             <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2 text-xs">
               <div class="flex justify-between"><span class="text-slate-400">Direct Line</span><span id="pubPhoneCard" class="font-mono font-bold text-emerald-300">07087079099</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">Service Scope</span><span class="font-semibold text-blue-300">16 Core ICT Lines</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Service Scope</span><span class="font-semibold text-blue-300">17 Core ICT Lines</span></div>
               <div class="flex justify-between"><span class="text-slate-400">Turnaround</span><span class="font-semibold">Fast & Reliable</span></div>
             </div>
           </div>
@@ -498,7 +500,7 @@
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">4 Practice Tracks</span>
-            <h3 class="text-xl sm:text-2xl font-extrabold mt-0.5">All 16 Core ICT Services</h3>
+            <h3 class="text-xl sm:text-2xl font-extrabold mt-0.5">All 17 Core ICT Services</h3>
           </div>
           <p class="text-xs text-slate-400">Filter jobs or tap <strong class="text-emerald-300">Enquire</strong> on WhatsApp</p>
         </div>
@@ -532,7 +534,7 @@
               <input type="text" id="publicJobSearch" oninput="renderPublicShowcase()" placeholder="Search completed works..." class="pl-8 pr-3 py-2 text-xs" />
             </div>
             <select id="publicJobCategory" onchange="renderPublicShowcase()" class="px-3 py-2 text-xs">
-              <option value="ALL">All 16 Services</option>
+              <option value="ALL">All 17 Services</option>
             </select>
           </div>
         </div>
@@ -636,6 +638,7 @@
         <button onclick="switchWorkspaceTab('vault')" data-ws-nav="vault" class="ws-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition text-left"><i data-lucide="folder-kanban" class="w-4 h-4"></i><span>Works & Drive Vault</span></button>
         <button onclick="switchWorkspaceTab('booklet')" data-ws-nav="booklet" class="ws-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition text-left"><i data-lucide="book-copy" class="w-4 h-4 text-blue-400"></i><span>Booklet Studio</span></button>
         <button onclick="switchWorkspaceTab('prompts')" data-ws-nav="prompts" class="ws-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition text-left"><i data-lucide="terminal-square" class="w-4 h-4"></i><span>AI Prompt Vault</span></button>
+        <button onclick="switchWorkspaceTab('students')" data-ws-nav="students" class="ws-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition text-left"><i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-400"></i><span>Students &amp; IDs</span></button>
         <button onclick="switchWorkspaceTab('staff')" data-ws-nav="staff" data-admin-only="true" class="ws-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition text-left"><i data-lucide="users-round" class="w-4 h-4 text-blue-400"></i><span>Staff Accounts</span></button>
       </nav>
       <div class="p-3.5 border-t border-slate-800 space-y-1.5">
@@ -816,7 +819,7 @@
             </div>
           </div>
           <div class="flex flex-col sm:flex-row justify-between gap-3">
-            <select id="vaultCategoryFilter" onchange="renderVaultGrid()" class="px-3 py-2 text-xs"><option value="ALL">All 16 Categories</option></select>
+            <select id="vaultCategoryFilter" onchange="renderVaultGrid()" class="px-3 py-2 text-xs"><option value="ALL">All 17 Categories</option></select>
             <input type="text" id="vaultSearchInput" oninput="renderVaultGrid()" placeholder="Filter works..." class="px-3 py-2 text-xs sm:w-64" />
           </div>
           <div id="vaultGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
@@ -829,7 +832,7 @@
             <button onclick="openModal('addPromptModal')" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i><span>Add Prompt</span></button>
           </div>
           <div class="flex flex-col sm:flex-row justify-between gap-3">
-            <select id="promptCategoryFilter" onchange="renderPromptsGrid()" class="px-3 py-2 text-xs"><option value="ALL">All 16 Categories</option></select>
+            <select id="promptCategoryFilter" onchange="renderPromptsGrid()" class="px-3 py-2 text-xs"><option value="ALL">All 17 Categories</option></select>
             <input type="text" id="promptSearchInput" oninput="renderPromptsGrid()" placeholder="Search prompts..." class="px-3 py-2 text-xs sm:w-64" />
           </div>
           <div id="promptsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
@@ -949,6 +952,58 @@
           </div>
         </section>
 
+        <!-- G2. STUDENTS ENROLLMENT, PAYMENT LEDGER, DURATION & ID MODULE -->
+        <section id="tab-students" class="hidden space-y-6">
+          <div class="glass-panel p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Computer Training Academy</span>
+                <h2 class="text-base font-extrabold">Student Enrollment, Payment Ledger &amp; Duration IDs</h2>
+                <p class="text-xs text-slate-400">Track 1–6 month durations, auto-calculate exact termination dates, record part/full payments in each student profile, and print CR80 Student ID Cards.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="openStudentVerifyModal()" class="px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 text-emerald-400 hover:border-emerald-500"><i data-lucide="shield-check" class="w-4 h-4"></i>Verify ID</button>
+                <button type="button" onclick="openStudentModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="user-plus" class="w-4 h-4"></i>Enroll Student</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                <div class="text-[10px] font-bold uppercase text-slate-400">Enrolled Students</div>
+                <div id="stuCountTotal" class="text-2xl font-extrabold font-mono mt-1">0</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                <div class="text-[10px] font-bold uppercase text-emerald-400">Fees Collected</div>
+                <div id="stuFeesPaid" class="text-2xl font-extrabold font-mono text-emerald-400 mt-1">₦0</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                <div class="text-[10px] font-bold uppercase text-amber-400">Outstanding Balances</div>
+                <div id="stuFeesBalance" class="text-2xl font-extrabold font-mono text-amber-400 mt-1">₦0</div>
+              </div>
+            </div>
+          </div>
+          <div class="glass-panel overflow-hidden">
+            <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 class="text-sm font-bold">Students Directory</h3>
+              <div class="flex flex-wrap gap-2">
+                <input type="text" id="studentSearchInput" oninput="renderStudentsTable()" placeholder="Search name, ID, course..." class="px-3 py-2 text-xs" />
+                <select id="studentStatusFilter" onchange="renderStudentsTable()" class="px-3 py-2 text-xs">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="Expired">Expired</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Suspended">Suspended</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead><tr class="bg-slate-900 border-b border-slate-800 text-[11px] uppercase text-slate-400"><th class="py-3 px-4">Student / ID</th><th class="py-3 px-4">Course &amp; Duration</th><th class="py-3 px-4">Start → Termination</th><th class="py-3 px-4 text-right">Fee / Paid / Bal</th><th class="py-3 px-4">Status</th><th class="py-3 px-4 text-right">Actions</th></tr></thead>
+                <tbody id="studentsTableBody" class="divide-y divide-slate-800/60 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- H. STAFF, CEO PROFILES & ID CARD MODULE -->
         <section id="tab-staff" data-admin-only="true" class="hidden space-y-6">
           <div class="glass-panel p-5 sm:p-6">
@@ -1004,6 +1059,7 @@
         <button onclick="closeModal('mobileMoreSheet'); switchWorkspaceTab('reports')" data-admin-only="true" class="p-3 rounded-xl border flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-amber-400"></i><span>Weekly BI</span></button>
         <button onclick="closeModal('mobileMoreSheet'); switchWorkspaceTab('vault')" class="p-3 rounded-xl border flex items-center gap-2"><i data-lucide="folder-kanban" class="w-4 h-4 text-blue-400"></i><span>Drive Vault</span></button>
         <button onclick="closeModal('mobileMoreSheet'); switchWorkspaceTab('prompts')" class="p-3 rounded-xl border flex items-center gap-2"><i data-lucide="terminal-square" class="w-4 h-4 text-emerald-400"></i><span>AI Prompts</span></button>
+        <button onclick="closeModal('mobileMoreSheet'); switchWorkspaceTab('students')" class="p-3 rounded-xl border flex items-center gap-2"><i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-400"></i><span>Students</span></button>
         <button onclick="closeModal('mobileMoreSheet'); switchWorkspaceTab('staff')" data-admin-only="true" class="p-3 rounded-xl border flex items-center gap-2"><i data-lucide="users-round" class="w-4 h-4 text-blue-400"></i><span>Staff</span></button>
         <button onclick="closeModal('mobileMoreSheet'); openSettingsModal()" class="p-3 rounded-xl border flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4"></i><span>Settings</span></button>
         <button onclick="closeModal('mobileMoreSheet'); logoutPortal()" class="p-3 rounded-xl border border-rose-500/30 text-rose-400 flex items-center gap-2"><i data-lucide="log-out" class="w-4 h-4"></i><span>Sign Out</span></button>
@@ -1142,6 +1198,96 @@
           <button type="button" onclick="downloadIdCardPDF()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="file-down" class="w-4 h-4"></i><span>Download PDF</span></button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- STUDENT ENROLL / EDIT MODAL -->
+  <div id="studentModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-lg p-6 my-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-base font-bold">Enroll / Edit Student</h3>
+        <button onclick="closeModal('studentModal')" class="p-1 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="studentForm" class="space-y-3 text-xs">
+        <div class="flex items-center gap-4 p-3 rounded-xl bg-slate-900 border border-slate-800">
+          <img id="stuPassportPreview" alt="Passport" class="w-16 h-20 rounded-lg object-cover border border-slate-700 bg-slate-800 shrink-0" />
+          <div class="space-y-1.5 flex-1">
+            <span class="font-bold block">Student Passport Photo</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i><span>Upload Photo</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleStudentPassportUpload(this)" />
+            </label>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Admission ID</label><input type="text" id="stuAdmId" required class="w-full px-3 py-2 font-mono font-bold" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Full Name</label><input type="text" id="stuFullName" required class="w-full px-3 py-2" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Course / Program</label><input type="text" id="stuCourse" required value="Computer Training &amp; AI" class="w-full px-3 py-2" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Phone Number</label><input type="tel" id="stuPhone" required class="w-full px-3 py-2 font-mono" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Program Duration</label>
+            <select id="stuDurationMonths" onchange="syncStudentTerminationDate()" class="w-full px-3 py-2">
+              <option value="1">1 Month</option>
+              <option value="2">2 Months</option>
+              <option value="3" selected>3 Months</option>
+              <option value="4">4 Months</option>
+              <option value="5">5 Months</option>
+              <option value="6">6 Months</option>
+            </select>
+          </div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Start Date</label><input type="date" id="stuEnrolled" onchange="syncStudentTerminationDate()" class="w-full px-3 py-2 font-mono" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Auto Termination Date</label><input type="date" id="stuExpiry" readonly class="w-full px-3 py-2 font-mono bg-slate-900/80" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Status</label><select id="stuStatus" class="w-full px-3 py-2"><option value="Active">Active</option><option value="Completed">Completed</option><option value="Suspended">Suspended</option></select></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Total Fee (₦)</label><input type="number" id="stuFeeTotal" min="0" step="any" value="50000" class="w-full px-3 py-2 font-mono" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Initial Paid (₦)</label><input type="number" id="stuFeePaid" min="0" step="any" value="0" class="w-full px-3 py-2 font-mono" /></div>
+          <div class="sm:col-span-2"><label class="flex items-center gap-2 text-xs font-semibold text-emerald-400 cursor-pointer"><input type="checkbox" id="stuLogCashbook" checked class="accent-emerald-600" /> Log initial payment in 5-Column Cashbook (Computer Training)</label></div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold">Save Student</button>
+          <button type="button" onclick="saveAndOpenStudentIdCard()" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold">Save &amp; ID Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- STUDENT PROFILE & PAYMENT LEDGER MODAL -->
+  <div id="studentProfileModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-2xl p-6 my-auto space-y-5 text-xs">
+      <div class="flex justify-between items-start border-b border-slate-800 pb-3">
+        <div id="stuProfileHeader" class="flex items-center gap-3"></div>
+        <button onclick="closeModal('studentProfileModal')" class="p-1 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="stuProfileKpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <form id="studentPaymentForm" class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
+        <div class="font-bold text-emerald-400">Record New Payment / Installment</div>
+        <input type="hidden" id="stuPayAdmId" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Amount (₦)</label><input type="number" id="stuPayAmount" required min="1" step="any" class="w-full px-3 py-2 font-mono" /></div>
+          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Method</label><select id="stuPayMethod" class="w-full px-3 py-2"><option value="Cash">Cash</option><option value="Bank Transfer">Bank Transfer</option><option value="POS">POS</option></select></div>
+          <div><label class="block text-[10px] uppercase text-slate-400 mb-1">Note</label><input type="text" id="stuPayNote" placeholder="e.g., 2nd installment" class="w-full px-3 py-2" /></div>
+        </div>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Record Payment &amp; Sync Cashbook</button>
+      </form>
+      <div class="space-y-2">
+        <div class="font-bold">Payment History Ledger</div>
+        <div class="overflow-x-auto border border-slate-800 rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead><tr class="bg-slate-900 text-[10px] uppercase text-slate-400"><th class="py-2 px-3">Date</th><th class="py-2 px-3">Receipt / Job ID</th><th class="py-2 px-3">Method</th><th class="py-2 px-3">Note</th><th class="py-2 px-3 text-right">Amount</th></tr></thead>
+            <tbody id="stuPaymentHistoryBody" class="divide-y divide-slate-800/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT VERIFICATION MODAL -->
+  <div id="studentVerifyModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-md p-6 space-y-4">
+      <div class="flex justify-between items-center"><h3 class="text-base font-bold">Verify Student ID</h3><button onclick="closeModal('studentVerifyModal')" class="p-1 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <div class="flex gap-2">
+        <input type="text" id="stuVerifyInput" placeholder="e.g. BICT-STU-2026-001" class="flex-1 px-3 py-2 font-mono text-xs" />
+        <button type="button" onclick="runStudentLookup()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Verify</button>
+      </div>
+      <div id="stuVerifyResult" class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-400">Enter an admission ID to verify status &amp; balance.</div>
     </div>
   </div>
 
@@ -1326,7 +1472,7 @@
       "Typing / Printing","Laminating","Scanning & Uploading","Photocopy / Writing",
       "Checking of Results","Scratch Cards Purchase","JAMB Services","Post UTME Registration",
       "Project Research Typing / Writing","Data Entry & Analysis","Internet Services & Online Applications","Website Design & Development",
-      "Graphics Design","Software Installation","Computer Maintenance","Autonomous Agentic AI Development"
+      "Graphics Design","Software Installation","Computer Maintenance","Autonomous Agentic AI Development","Computer Training"
     ];
 
     const SERVICE_EDITORIAL_META = {
@@ -1345,7 +1491,8 @@
       "Graphics Design": { track: "Brand, Systems & AI", badge: "bg-amber-500/15 text-amber-300 border-amber-500/30", scope: "Posters, flyers, banners & logos" },
       "Software Installation": { track: "Brand, Systems & AI", badge: "bg-amber-500/15 text-amber-300 border-amber-500/30", scope: "OS, Office suites & utilities setup" },
       "Computer Maintenance": { track: "Brand, Systems & AI", badge: "bg-amber-500/15 text-amber-300 border-amber-500/30", scope: "Diagnostics, tune-ups & system care" },
-      "Autonomous Agentic AI Development": { track: "Brand, Systems & AI", badge: "bg-amber-500/15 text-amber-300 border-amber-500/30", scope: "Custom AI workflows & automation" }
+      "Autonomous Agentic AI Development": { track: "Brand, Systems & AI", badge: "bg-amber-500/15 text-amber-300 border-amber-500/30", scope: "Custom AI workflows & automation" },
+      "Computer Training": { track: "Academy & Certification", badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30", scope: "Hands-on ICT, Office, AI & digital skills training" }
     };
 
     const STORAGE_KEYS = {
@@ -1355,7 +1502,7 @@
     };
 
     const STATE = {
-      apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || '',
+      apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || 'https://script.google.com/macros/s/AKfycbxNVgNRDaJiA0URmdDkKr5rWCwLyFwERSBCh8Bm9SOXReta_xiGtpHNhaMUCnbt-ZyDHw/exec',
       sandbox: localStorage.getItem(STORAGE_KEYS.SANDBOX) === 'true',
       logoDataUrl: localStorage.getItem(STORAGE_KEYS.CUSTOM_LOGO) || DEFAULT_LOGO_DATA_URI,
       auth: { email: '', password: '' }, user: null,
@@ -1415,7 +1562,7 @@
       const opts = STATE.services.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
       document.querySelectorAll('.cb-service-select').forEach(sel => sel.innerHTML = opts);
       ['publicJobCategory','vaultCategoryFilter','promptCategoryFilter'].forEach(id => {
-        const el = document.getElementById(id); if (el) el.innerHTML = `<option value="ALL">All 16 Services</option>` + opts;
+        const el = document.getElementById(id); if (el) el.innerHTML = `<option value="ALL">All 17 Services</option>` + opts;
       });
     }
     function applyBusinessBranding() {
@@ -1512,13 +1659,13 @@
     }
     function renderAllWorkspaceViews() {
       renderOverviewDashboard(); if (STATE.user?.role==='Admin') { renderAdminWeeklyBI(); renderStaffTable(); }
-      renderCashbookTable(); renderShowcaseManager(); renderVaultGrid(); renderPromptsGrid(); lucide.createIcons();
+      renderCashbookTable(); renderShowcaseManager(); renderVaultGrid(); renderPromptsGrid(); renderStudentsTable(); lucide.createIcons();
     }
 
     function switchWorkspaceTab(tab) {
       STATE.activeTab = tab;
-      const map = { dashboard:'tab-dashboard', reports:'admin-weekly-reports-dashboard', cashbook:'tab-cashbook', showcase:'tab-showcase', vault:'tab-vault', prompts:'tab-prompts', booklet:'tab-booklet', staff:'tab-staff' };
-      const titles = { dashboard:'Executive Overview', reports:'Weekly BI & Reports', cashbook:'5-Column Cashbook', showcase:'Showcase Manager', vault:'Works & Drive Vault', prompts:'AI Prompt Vault', booklet:'Booklet Studio', staff:'Staff Accounts' };
+      const map = { dashboard:'tab-dashboard', reports:'admin-weekly-reports-dashboard', cashbook:'tab-cashbook', showcase:'tab-showcase', vault:'tab-vault', prompts:'tab-prompts', booklet:'tab-booklet', students:'tab-students', staff:'tab-staff' };
+      const titles = { dashboard:'Executive Overview', reports:'Weekly BI & Reports', cashbook:'5-Column Cashbook', showcase:'Showcase Manager', vault:'Works & Drive Vault', prompts:'AI Prompt Vault', booklet:'Booklet Studio', students:'Students & IDs', staff:'Staff Accounts' };
       Object.entries(map).forEach(([k, id]) => document.getElementById(id)?.classList.toggle('hidden', k !== tab));
       document.getElementById('wsPageTitle').textContent = titles[tab] || 'Workspace';
       document.querySelectorAll('.ws-nav-btn').forEach(btn => {
@@ -2382,8 +2529,9 @@
       try {
         const frontEl = document.getElementById('idCardFront');
         const backEl = document.getElementById('idCardBack');
-        const fCanvas = await window.html2canvas(frontEl, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
-        const bCanvas = await window.html2canvas(backEl, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+        const opts = { scale: 3, backgroundColor: '#ffffff', useCORS: true, allowTaint: true, logging: false, width: frontEl.offsetWidth, height: frontEl.offsetHeight };
+        const fCanvas = await window.html2canvas(frontEl, opts);
+        const bCanvas = await window.html2canvas(backEl, opts);
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         pdf.setFont('helvetica', 'bold'); pdf.setFontSize(12);
@@ -2437,6 +2585,305 @@
       document.getElementById('verifyView').classList.add('hidden');
       const cleanUrl = window.location.origin + window.location.pathname;
       window.history.replaceState({}, document.title, cleanUrl);
+    }
+
+
+    /* -------------------------------------------------------------------- */
+    /* STUDENTS ENROLLMENT, PAYMENT LEDGER, DURATION TERMINATION & ID CARD  */
+    /* -------------------------------------------------------------------- */
+    const STUDENTS_KEY = 'benz_ict_students_v2';
+    let STATE_STUDENTS = [];
+    let ACTIVE_STU_PASSPORT = DEFAULT_PASSPORT_SVG;
+
+    function addMonthsClamped(isoDateStr, monthsToAdd) {
+      const m = Math.max(1, Math.min(6, parseInt(monthsToAdd || 3, 10)));
+      const parts = String(isoDateStr || '').split('-').map(Number);
+      if (parts.length !== 3 || !parts[0]) return '';
+      const year = parts[0], month0 = parts[1] - 1, day = parts[2];
+      const targetMonthIndex = month0 + m;
+      const targetYear = year + Math.floor(targetMonthIndex / 12);
+      const targetMonth0 = ((targetMonthIndex % 12) + 12) % 12;
+      const maxDayInTarget = new Date(Date.UTC(targetYear, targetMonth0 + 1, 0)).getUTCDate();
+      const clampedDay = Math.min(day, maxDayInTarget);
+      return `${String(targetYear).padStart(4,'0')}-${String(targetMonth0+1).padStart(2,'0')}-${String(clampedDay).padStart(2,'0')}`;
+    }
+
+    function syncStudentTerminationDate() {
+      const start = document.getElementById('stuEnrolled')?.value || new Date().toISOString().split('T')[0];
+      const months = parseInt(document.getElementById('stuDurationMonths')?.value || '3', 10);
+      const expEl = document.getElementById('stuExpiry');
+      if (expEl) expEl.value = addMonthsClamped(start, months);
+    }
+
+    function computeStudentStatus(s) {
+      if (s.Status === 'Suspended' || s.Status === 'Completed') return s.Status;
+      const today = new Date().toISOString().split('T')[0];
+      if (s.Expiry_Date && today >= s.Expiry_Date) return 'Expired';
+      return 'Active';
+    }
+
+    function loadStudents() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STUDENTS_KEY) || 'null');
+        if (Array.isArray(raw)) STATE_STUDENTS = raw;
+      } catch (_) {}
+      if (!STATE_STUDENTS.length) {
+        const start = new Date().toISOString().split('T')[0];
+        STATE_STUDENTS = [{
+          Admission_ID: 'BICT-STU-2026-001', Full_Name: 'Sample Trainee', Course: 'Diploma in ICT & AI',
+          Duration_Months: 3, Enrolled_Date: start, Expiry_Date: addMonthsClamped(start, 3),
+          Phone: '07087079099', Fee_Total: 50000, Fee_Paid: 25000, Status: 'Active',
+          Passport_URL: DEFAULT_PASSPORT_SVG,
+          Payments: [{ Date: start, Job_ID: 'STU-INIT-001', Method: 'Cash', Note: 'Initial half payment', Amount: 25000 }]
+        }];
+        saveStudents();
+      }
+      return STATE_STUDENTS;
+    }
+
+    function saveStudents() {
+      try { localStorage.setItem(STUDENTS_KEY, JSON.stringify(STATE_STUDENTS)); } catch (_) {}
+    }
+
+    function nextAdmissionId() {
+      const yr = new Date().getFullYear();
+      return `BICT-STU-${yr}-${String(STATE_STUDENTS.length + 1).padStart(3, '0')}`;
+    }
+
+    function renderStudentsTable() {
+      const list = loadStudents();
+      const q = (document.getElementById('studentSearchInput')?.value || '').toLowerCase();
+      const stFilter = document.getElementById('studentStatusFilter')?.value || 'ALL';
+      const paidSum = list.reduce((a, s) => a + (Number(s.Fee_Paid) || 0), 0);
+      const balSum = list.reduce((a, s) => a + Math.max(0, (Number(s.Fee_Total) || 0) - (Number(s.Fee_Paid) || 0)), 0);
+      if (document.getElementById('stuCountTotal')) document.getElementById('stuCountTotal').textContent = String(list.length);
+      if (document.getElementById('stuFeesPaid')) document.getElementById('stuFeesPaid').textContent = formatMoney(paidSum);
+      if (document.getElementById('stuFeesBalance')) document.getElementById('stuFeesBalance').textContent = formatMoney(balSum);
+
+      const tbody = document.getElementById('studentsTableBody');
+      if (!tbody) return;
+      const rows = list.filter(s => {
+        const eff = computeStudentStatus(s);
+        return (stFilter === 'ALL' || eff === stFilter) &&
+          (String(s.Full_Name||'').toLowerCase().includes(q) || String(s.Admission_ID||'').toLowerCase().includes(q) || String(s.Course||'').toLowerCase().includes(q));
+      });
+      tbody.innerHTML = rows.map(s => {
+        const fee = Number(s.Fee_Total) || 0, paid = Number(s.Fee_Paid) || 0, bal = Math.max(0, fee - paid);
+        const eff = computeStudentStatus(s);
+        const badgeCls = eff === 'Active' ? 'bg-emerald-500/15 text-emerald-400' : eff === 'Expired' ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-400';
+        return `
+          <tr>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2.5">
+                <img src="${escapeHtml(s.Passport_URL || DEFAULT_PASSPORT_SVG)}" class="w-9 h-10 rounded-lg object-cover border border-slate-700 shrink-0" />
+                <div>
+                  <div class="font-bold">${escapeHtml(s.Full_Name)}</div>
+                  <div class="text-[10px] font-mono text-emerald-400">${escapeHtml(s.Admission_ID)}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4"><div class="font-semibold">${escapeHtml(s.Course)}</div><div class="text-[10px] text-slate-400">${s.Duration_Months || 3} Month(s)</div></td>
+            <td class="py-3 px-4 font-mono text-[11px]"><div>${escapeHtml(s.Enrolled_Date||'')}</div><div class="text-amber-400">→ ${escapeHtml(s.Expiry_Date||'')}</div></td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums"><div>Fee: ${formatMoney(fee)}</div><div class="text-[10px] text-emerald-400">Paid: ${formatMoney(paid)}</div><div class="text-[10px] ${bal>0?'text-amber-400':'text-slate-400'}">Bal: ${formatMoney(bal)}</div></td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${escapeHtml(eff)}</span></td>
+            <td class="py-3 px-4 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="openStudentProfileModal('${escapeJs(s.Admission_ID)}')" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">Profile</button>
+                <button type="button" onclick="openStudentModal('${escapeJs(s.Admission_ID)}')" class="px-2 py-1 rounded-lg border text-[10px] font-semibold">Edit</button>
+                <button type="button" onclick="openStudentIdCardModal('${escapeJs(s.Admission_ID)}')" class="px-2 py-1 rounded-lg bg-blue-600 text-white text-[10px] font-bold">ID</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">No students found.</td></tr>';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openStudentModal(admId = '') {
+      loadStudents();
+      const s = STATE_STUDENTS.find(x => x.Admission_ID === admId) || null;
+      const today = new Date().toISOString().split('T')[0];
+      const dur = s ? (parseInt(s.Duration_Months, 10) || 3) : 3;
+      const start = s ? (s.Enrolled_Date || today) : today;
+      document.getElementById('stuAdmId').value = s ? s.Admission_ID : nextAdmissionId();
+      document.getElementById('stuFullName').value = s ? s.Full_Name : '';
+      document.getElementById('stuCourse').value = s ? s.Course : 'Computer Training & AI';
+      document.getElementById('stuPhone').value = s ? (s.Phone || '') : '';
+      document.getElementById('stuDurationMonths').value = String(dur);
+      document.getElementById('stuEnrolled').value = start;
+      document.getElementById('stuExpiry').value = s?.Expiry_Date || addMonthsClamped(start, dur);
+      document.getElementById('stuStatus').value = s ? (s.Status || 'Active') : 'Active';
+      document.getElementById('stuFeeTotal').value = s ? (s.Fee_Total || 50000) : 50000;
+      document.getElementById('stuFeePaid').value = s ? (s.Fee_Paid || 0) : 0;
+      ACTIVE_STU_PASSPORT = s?.Passport_URL || DEFAULT_PASSPORT_SVG;
+      document.getElementById('stuPassportPreview').src = ACTIVE_STU_PASSPORT;
+      openModal('studentModal');
+    }
+
+    function handleStudentPassportUpload(input) {
+      if (!input.files?.[0]) return;
+      const r = new FileReader();
+      r.onload = () => { ACTIVE_STU_PASSPORT = r.result; document.getElementById('stuPassportPreview').src = r.result; };
+      r.readAsDataURL(input.files[0]);
+    }
+
+    function commitStudentForm() {
+      loadStudents();
+      const admId = document.getElementById('stuAdmId').value.trim();
+      const start = document.getElementById('stuEnrolled').value || new Date().toISOString().split('T')[0];
+      const dur = parseInt(document.getElementById('stuDurationMonths').value || '3', 10);
+      const expiry = addMonthsClamped(start, dur);
+      const feeTotal = parseFloat(document.getElementById('stuFeeTotal').value) || 0;
+      const feePaid = parseFloat(document.getElementById('stuFeePaid').value) || 0;
+      const idx = STATE_STUDENTS.findIndex(x => x.Admission_ID === admId);
+      const existing = idx >= 0 ? STATE_STUDENTS[idx] : null;
+      const payments = Array.isArray(existing?.Payments) ? [...existing.Payments] : [];
+      const prevPaid = Number(existing?.Fee_Paid) || 0;
+      const delta = Math.max(0, feePaid - prevPaid);
+
+      const rec = {
+        Admission_ID: admId,
+        Full_Name: document.getElementById('stuFullName').value.trim(),
+        Course: document.getElementById('stuCourse').value.trim(),
+        Duration_Months: dur,
+        Enrolled_Date: start,
+        Expiry_Date: expiry,
+        Phone: document.getElementById('stuPhone').value.trim(),
+        Fee_Total: feeTotal,
+        Fee_Paid: feePaid,
+        Status: document.getElementById('stuStatus').value,
+        Passport_URL: ACTIVE_STU_PASSPORT,
+        Payments: payments
+      };
+
+      if (delta > 0) {
+        const jobId = `STU-${start.replace(/-/g,'').slice(2)}-${Math.floor(100+Math.random()*900)}`;
+        rec.Payments.unshift({ Date: start, Job_ID: jobId, Method: 'Cash', Note: existing ? 'Balance update' : 'Initial payment', Amount: delta });
+        if (document.getElementById('stuLogCashbook')?.checked) {
+          STATE.cashbook.unshift({
+            Job_ID: jobId, Date: start, Particulars: `Training Fee: ${rec.Full_Name} (${rec.Admission_ID})`,
+            Category: 'Computer Training', Inflow: delta, Outflow: 0, Payment_Method: 'Cash',
+            Status: feePaid >= feeTotal ? 'Paid' : 'Part-Paid', ISO_Week: getISOWeekString(new Date(start)),
+            Logged_By: STATE.user?.email || 'Academy'
+          });
+          recomputeLocalAnalytics(); renderCashbookTable(); renderOverviewDashboard(); playCoinSound();
+        }
+      }
+
+      if (idx >= 0) STATE_STUDENTS[idx] = rec; else STATE_STUDENTS.unshift(rec);
+      saveStudents();
+      if (!STATE.sandbox && navigator.onLine && STATE.apiUrl) {
+        apiPost('upsertStudent', { ...rec, Payments_JSON: JSON.stringify(rec.Payments) }).catch(() => {});
+      }
+      renderStudentsTable();
+      closeModal('studentModal');
+      showToast(`Saved ${rec.Full_Name} — Terminates ${expiry}`, 'success');
+      return rec;
+    }
+
+    document.getElementById('studentForm')?.addEventListener('submit', (e) => { e.preventDefault(); commitStudentForm(); });
+    function saveAndOpenStudentIdCard() { const s = commitStudentForm(); openStudentIdCardModal(s.Admission_ID); }
+
+    function openStudentProfileModal(admId) {
+      loadStudents();
+      const s = STATE_STUDENTS.find(x => x.Admission_ID === admId);
+      if (!s) return;
+      const fee = Number(s.Fee_Total) || 0, paid = Number(s.Fee_Paid) || 0, bal = Math.max(0, fee - paid);
+      const eff = computeStudentStatus(s);
+      document.getElementById('stuPayAdmId').value = s.Admission_ID;
+      document.getElementById('stuPayAmount').value = bal > 0 ? String(bal) : '';
+      document.getElementById('stuPayNote').value = bal > 0 ? 'Balance / installment payment' : 'Additional fee';
+      document.getElementById('stuProfileHeader').innerHTML = `
+        <img src="${escapeHtml(s.Passport_URL || DEFAULT_PASSPORT_SVG)}" class="w-14 h-16 rounded-lg object-cover border border-emerald-500" />
+        <div>
+          <div class="text-base font-extrabold">${escapeHtml(s.Full_Name)}</div>
+          <div class="font-mono text-emerald-400">${escapeHtml(s.Admission_ID)} • ${escapeHtml(s.Course)}</div>
+          <div class="text-[11px] text-slate-400">${s.Duration_Months||3} Months (${escapeHtml(s.Enrolled_Date)} → <b class="text-amber-400">${escapeHtml(s.Expiry_Date)}</b>) • <b>${escapeHtml(eff)}</b></div>
+        </div>`;
+      document.getElementById('stuProfileKpis').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[10px] text-slate-400">Total Fee</div><div class="font-mono font-bold">${formatMoney(fee)}</div></div>
+        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[10px] text-emerald-400">Paid</div><div class="font-mono font-bold text-emerald-400">${formatMoney(paid)}</div></div>
+        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[10px] text-amber-400">Balance</div><div class="font-mono font-bold text-amber-400">${formatMoney(bal)}</div></div>
+        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[10px] text-blue-400">Terminates</div><div class="font-mono font-bold">${escapeHtml(s.Expiry_Date||'')}</div></div>`;
+      const pays = Array.isArray(s.Payments) ? s.Payments : [];
+      document.getElementById('stuPaymentHistoryBody').innerHTML = pays.map(p => `
+        <tr><td class="py-2 px-3 font-mono">${escapeHtml(p.Date||'')}</td><td class="py-2 px-3 font-mono text-blue-400">${escapeHtml(p.Job_ID||'')}</td><td class="py-2 px-3">${escapeHtml(p.Method||'Cash')}</td><td class="py-2 px-3 text-slate-400">${escapeHtml(p.Note||'')}</td><td class="py-2 px-3 text-right font-mono text-emerald-400 font-bold">${formatMoney(p.Amount)}</td></tr>
+      `).join('') || '<tr><td colspan="5" class="py-4 text-center text-slate-400">No payments logged yet.</td></tr>';
+      openModal('studentProfileModal');
+    }
+
+    document.getElementById('studentPaymentForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      loadStudents();
+      const admId = document.getElementById('stuPayAdmId').value;
+      const amt = parseFloat(document.getElementById('stuPayAmount').value) || 0;
+      const method = document.getElementById('stuPayMethod').value;
+      const note = document.getElementById('stuPayNote').value.trim() || 'Tuition payment';
+      const idx = STATE_STUDENTS.findIndex(x => x.Admission_ID === admId);
+      if (idx < 0 || amt <= 0) return;
+      const s = STATE_STUDENTS[idx];
+      const today = new Date().toISOString().split('T')[0];
+      const jobId = `STU-${today.replace(/-/g,'').slice(2)}-${Math.floor(100+Math.random()*900)}`;
+      s.Fee_Paid = (Number(s.Fee_Paid) || 0) + amt;
+      s.Payments = Array.isArray(s.Payments) ? s.Payments : [];
+      s.Payments.unshift({ Date: today, Job_ID: jobId, Method: method, Note: note, Amount: amt });
+      saveStudents();
+      if (!STATE.sandbox && navigator.onLine && STATE.apiUrl) {
+        apiPost('upsertStudent', { ...s, Payments_JSON: JSON.stringify(s.Payments) }).catch(() => {});
+      }
+      STATE.cashbook.unshift({
+        Job_ID: jobId, Date: today, Particulars: `Training Fee: ${s.Full_Name} (${s.Admission_ID}) — ${note}`,
+        Category: 'Computer Training', Inflow: amt, Outflow: 0, Payment_Method: method,
+        Status: s.Fee_Paid >= (Number(s.Fee_Total)||0) ? 'Paid' : 'Part-Paid',
+        ISO_Week: getISOWeekString(new Date(today)), Logged_By: STATE.user?.email || 'Academy'
+      });
+      recomputeLocalAnalytics(); renderCashbookTable(); renderOverviewDashboard(); renderStudentsTable(); playCoinSound();
+      openStudentProfileModal(admId);
+      showToast(`Recorded ${formatMoney(amt)} for ${s.Full_Name}!`, 'success');
+    });
+
+    function openStudentIdCardModal(admId) {
+      loadStudents();
+      const s = STATE_STUDENTS.find(x => x.Admission_ID === admId);
+      if (!s) return;
+      ACTIVE_ID_STAFF = { Staff_ID: s.Admission_ID, Full_Name: s.Full_Name, Role: 'STUDENT TRAINEE' };
+      const eff = computeStudentStatus(s);
+      document.getElementById('idCardModalTitle').textContent = `${s.Full_Name} — Student ID Card (${s.Duration_Months||3} Months)`;
+      document.getElementById('idcFrontLogo').src = STATE.logoDataUrl || DEFAULT_LOGO_DATA_URI;
+      document.getElementById('idcPassportImg').src = s.Passport_URL || DEFAULT_PASSPORT_SVG;
+      document.getElementById('idcFullName').textContent = s.Full_Name;
+      document.getElementById('idcRoleText').textContent = `${s.Course} (${s.Duration_Months||3}M)`;
+      document.getElementById('idcRoleBadge').textContent = 'STUDENT';
+      document.getElementById('idcStaffId').textContent = s.Admission_ID;
+      document.getElementById('idcDesk').textContent = `${s.Duration_Months||3} Months`;
+      document.getElementById('idcPhone').textContent = s.Phone || '07087079099';
+      document.getElementById('idcBlood').textContent = eff;
+      document.getElementById('idcIssued').textContent = s.Enrolled_Date || '';
+      document.getElementById('idcExpiry').textContent = s.Expiry_Date || '';
+      document.getElementById('idcEmergency').textContent = s.Phone || '07087079099';
+      const verifyUrl = getVerifyUrl(s.Admission_ID);
+      document.getElementById('idcVerifyUrlText').textContent = verifyUrl;
+      document.getElementById('idcOpenVerifyLink').href = verifyUrl;
+      const qrBox = document.getElementById('idcQrBox'); qrBox.innerHTML = '';
+      if (window.QRCode) new window.QRCode(qrBox, { text: verifyUrl, width: 66, height: 66, correctLevel: window.QRCode.CorrectLevel.M });
+      if (window.JsBarcode) { try { window.JsBarcode('#idcBarcodeSvg', s.Admission_ID, { format: 'CODE128', lineColor: '#0f172a', width: 1.4, height: 28, displayValue: true, fontSize: 9, margin: 2 }); } catch (_) {} }
+      openModal('idCardModal');
+    }
+
+    function openStudentVerifyModal() {
+      document.getElementById('stuVerifyInput').value = '';
+      document.getElementById('stuVerifyResult').innerHTML = 'Enter an admission ID (e.g. <span class="font-mono">BICT-STU-2026-001</span>) to verify.';
+      openModal('studentVerifyModal');
+    }
+
+    function runStudentLookup() {
+      loadStudents();
+      const q = (document.getElementById('stuVerifyInput')?.value || '').trim().toLowerCase();
+      const s = STATE_STUDENTS.find(x => String(x.Admission_ID).toLowerCase() === q);
+      const box = document.getElementById('stuVerifyResult');
+      if (!s) { box.innerHTML = `<span class="text-rose-400 font-bold">No student record found.</span>`; return; }
+      const bal = Math.max(0, (Number(s.Fee_Total)||0) - (Number(s.Fee_Paid)||0));
+      const eff = computeStudentStatus(s);
+      box.innerHTML = `<div class="flex items-center gap-3"><img src="${escapeHtml(s.Passport_URL||DEFAULT_PASSPORT_SVG)}" class="w-12 h-14 rounded-lg object-cover border border-emerald-500" /><div class="space-y-0.5"><div class="text-emerald-400 font-extrabold">${escapeHtml(eff)} • ${s.Duration_Months||3} Months</div><div class="font-bold text-white">${escapeHtml(s.Full_Name)}</div><div class="font-mono text-[11px]">${escapeHtml(s.Admission_ID)} • Ends ${escapeHtml(s.Expiry_Date)}</div><div class="text-[11px] text-slate-300">Paid: ${formatMoney(s.Fee_Paid)} | Balance: ${formatMoney(bal)}</div></div></div>`;
     }
 
     document.addEventListener('DOMContentLoaded', () => {
